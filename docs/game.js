@@ -3358,7 +3358,7 @@ const GEAR = {
 };
 const GEAR_IDS = Object.keys(GEAR);
 const STAT_N = { atk: 'Damage', rate: 'Fire rate', crit: 'Crit chance', critd: 'Crit damage', hp: 'Health', armor: 'Armor', regen: 'Heal per sec', dodge: 'Dodge', spd: 'Move speed', coin: 'Coins', xp: 'XP', bossDmg: 'Boss damage', luck: 'Better loot', tank: 'Tank time', startPick: 'Starting upgrades', clearHeal: 'Heal on room clear', sqAtk: 'Squad damage', sqHp: 'Squad health', revHp: 'Health when back up', melee: 'Melee damage', close: 'Close-range damage', long: 'Long-range damage', boom: 'Explosion damage', pet: 'Pet and call-in damage', guard: 'Less damage standing still', reach: 'Melee and flame reach' , ult: 'Barrage charge', veh: 'Vehicle power', eliteDmg: 'Elite damage' };
-const fmtStat = (k, v) => ['hp', 'regen', 'tank', 'startPick'].includes(k) ? (k === 'regen' ? '+' + v.toFixed(1) : '+' + Math.round(v)) + (k === 'tank' ? 's' : '') : '+' + Math.round(v * 1000) / 10 + '%';
+const fmtStat = (k, v) => ['hp', 'sqHp', 'regen', 'tank', 'startPick'].includes(k) ? (k === 'regen' ? '+' + v.toFixed(1) : '+' + Math.round(v)) + (k === 'tank' ? 's' : '') : '+' + Math.round(v * 1000) / 10 + '%';
 
 // skill tree: 4 branches, 10 skills each, 3 ranks each. Skill i needs i*2 points in its branch.
 const SKILLS = [

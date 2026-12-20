@@ -17,26 +17,20 @@ A cartoon World War 2 shooter for phones. This is the single-player version: no 
 
 ## Your steps to put it on the App Store
 
-1. **Turn on the web version (optional, 1 minute).** On GitHub, open this repo > Settings > General > Danger Zone > Change visibility > Public. Then Settings > Pages > Source: **Deploy from a branch**, Branch: **main**, folder: **/docs** > Save. The game and privacy page go live at the links above in a minute or two. You need the privacy page link for the App Store listing.
+1. **Turn on the web version (1 minute; the App Store needs its privacy page link).** On GitHub, open this repo > Settings > General > Danger Zone > Change visibility > Public. Then Settings > Pages > Source: **Deploy from a branch**, Branch: **main**, folder: **/docs** > Save. The game and privacy page go live at the links above in a minute or two. You need the privacy page link for the App Store listing.
 2. **Join the Apple Developer Program:** https://developer.apple.com/programs/enroll/ ($99 a year, enroll as an individual with your Apple ID, two-factor on). Approval can take a day or two.
-3. **Set up your MacBook (one time):**
-   - Install **Xcode** from the Mac App Store, open it once and let it install its components.
-   - Install **Node.js 24 LTS** from https://nodejs.org.
-4. **Get the project on the Mac.** In Terminal:
+3. **Install Xcode (one time):** get **Xcode** from the Mac App Store, open it once and let it install its parts. Apple needs Xcode 26 or newer, which needs macOS 15.6 or newer.
+4. **Run the setup script.** Open Terminal and paste:
    ```sh
-   git clone https://github.com/Steiner007/fireteam-rush-solo.git
-   cd fireteam-rush-solo
-   npm install
-   npx cap sync ios
-   npx cap open ios
+   curl -fsSL https://raw.githubusercontent.com/Steiner007/fireteam-rush-solo/main/setup-mac.sh | bash
    ```
-   Xcode opens the app project.
+   It gets Node.js 24 just for this project, downloads the project to `~/Developer/fireteam-rush-solo`, builds it and opens it in Xcode. (This link works once the repo is public. While it's private, download `setup-mac.sh` from the repo page and run `bash ~/Downloads/setup-mac.sh`; git will ask you to sign in to GitHub.)
 5. **Sign it.** In Xcode click **App** (top of the left list) > **Signing & Capabilities** > tick **Automatically manage signing** > Team: pick your Apple Developer account. If Xcode says the bundle ID is taken, change it (for example `com.yourname.fireteamrush`).
 6. **Try it on your iPhone.** Plug the phone in, pick it at the top of Xcode, press ▶. (First time: on the phone, allow Developer Mode in Settings > Privacy & Security.)
-7. **Make the App Store listing.** At https://appstoreconnect.apple.com > Apps > + > New App: platform iOS, name Fireteam Rush, the same bundle ID, SKU `fireteamrush1`.
+7. **Make the App Store listing.** Everything to paste is in `store/listing.md`, and the screenshots are in `store/screenshots/`. At https://appstoreconnect.apple.com > Apps > + > New App: platform iOS, name Fireteam Rush, the same bundle ID, SKU `fireteamrush1`.
    - Category: Games > Action. Age rating questionnaire: cartoon/fantasy violence (frequent), no other content. That usually comes out as 12+ or 9+.
    - Privacy: "Data Not Collected". Privacy policy URL: the privacy page link above.
-   - Screenshots: 6.9" iPhone size (1320 x 2868 or 1290 x 2796). Take them on your iPhone 15/16 Pro Max-size phone, or in Xcode's iPhone 16 Pro Max simulator with ⌘S.
+   - Screenshots: the 7 ready-made 1320 x 2868 PNGs in `store/screenshots/`.
    - Description, keywords, support URL (the support page link).
 8. **Upload.** In Xcode: pick **Any iOS Device (arm64)** at the top > Product > **Archive** > **Distribute App** > App Store Connect > Upload.
 9. **Submit.** Back in App Store Connect, pick the uploaded build, answer the export compliance question (the app already says it uses no non-exempt encryption), and press **Add for Review** > **Submit**. Apple usually reviews within a few days.
