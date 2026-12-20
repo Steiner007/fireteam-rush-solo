@@ -1244,7 +1244,7 @@ function updateFx(dt) {
 // ---------- sound: small synth with noise for gunshots and blasts (starts on first tap) ----------
 let AC = null, lastSfx = {}, NOISE = null, MASTER = null, sfxCount = 0;
 function audioOn() {
-  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  if (AC) { if (AC.state !== 'running') { try { AC.resume(); } catch (e) { } } return; } // iOS also uses 'interrupted' after a call
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
     MASTER = AC.createDynamicsCompressor(); MASTER.threshold.value = -14; MASTER.ratio.value = 6; MASTER.connect(AC.destination);
@@ -2084,7 +2084,7 @@ function showEnd(win) {
   const wS = r.war ? warSec(r.war) : null;
   const title = wS ? (win ? (r.warDef ? wS.n + ' held!' : wS.n + ' is free!') : (r.warDef ? wS.n + ' has fallen' : 'The attack on ' + wS.n + ' failed')) : r.hold ? 'You held the line for ' + held + ' wave' + (held === 1 ? '' : 's') : win ? (c.final ? 'Victory in Europe!' : c.gen + ' is beaten!') : 'Mission failed';
   const next = CHAPS[r.chap];
-  const line = r.hold ? 'Your best squads are on the board below.' : win ? (c.final ? 'Hitler is beaten and the war in Europe is over. Great work, soldier.' : 'Mission ' + r.chap + ' is done. ' + (next.final ? 'All ten commanders are beaten. The final assault on Hitler is open.' : 'Level ' + (r.chap + 1) + ' is open: ' + next.gen + '.')) : 'You made it to round ' + r.chap + '-' + r.stage + '-' + r.room + '. You keep everything you picked up' + (S.net ? '.' : ', and you can retry from the start of Stage ' + r.chap + '-' + r.stage + '.');
+  const line = r.hold ? 'Your best stands are on the board below.' : win ? (c.final ? 'Hitler is beaten and the war in Europe is over. Great work, soldier.' : 'Mission ' + r.chap + ' is done. ' + (next.final ? 'All ten commanders are beaten. The final assault on Hitler is open.' : 'Level ' + (r.chap + 1) + ' is open: ' + next.gen + '.')) : 'You made it to round ' + r.chap + '-' + r.stage + '-' + r.room + '. You keep everything you picked up' + (S.net ? '.' : ', and you can retry from the start of Stage ' + r.chap + '-' + r.stage + '.');
   const line2 = r.war ? esc(r.warMsg || (S.net === 'guest' ? 'Your squad leader\'s war map is updated.' : '')) : null;
   const nextB = r.war ? '<button class="main" id="bWarBack">Back to the war map</button>' : win && !c.final && !S.net ? '<button class="main" id="bNext">Next level</button>' : '';
   const retry = !win && !S.net && !r.hold && !r.war ? `<button class="main" id="bRetry">Continue from stage ${r.chap}-${r.stage}</button>` : '';
@@ -2804,7 +2804,7 @@ function holdRecord(waves) {
 }
 function holdBoardHtml(hi) {
   const b = holdBoard(); if (!b.length) return '<p class="muted">No scores yet. Hold the line to set the first one.</p>';
-  return `<table class="board"><tr><th>#</th><th>Squad</th><th>Waves</th><th>Place</th></tr>${b.map((r, i) => `<tr class="${hi === i ? 'hi' : ''}"><td>${i + 1}</td><td>${esc(r.n)}</td><td><b>${r.w}</b>${r.v ? ' V' : ''}</td><td>${esc(CHAPS[r.l - 1] ? CHAPS[r.l - 1].name : '')}</td></tr>`).join('')}</table>`;
+  return `<table class="board"><tr><th>#</th><th>Soldier</th><th>Waves</th><th>Place</th></tr>${b.map((r, i) => `<tr class="${hi === i ? 'hi' : ''}"><td>${i + 1}</td><td>${esc(r.n)}</td><td><b>${r.w}</b>${r.v ? ' V' : ''}</td><td>${esc(CHAPS[r.l - 1] ? CHAPS[r.l - 1].name : '')}</td></tr>`).join('')}</table>`;
 }
 const holdWaves = () => S.run ? ((S.run.stage || 1) - 1) * 10 + S.run.room - (S.roomCleared ? 0 : 1) : 0;
 
@@ -2862,7 +2862,7 @@ function invSetup() {
   if (!invRound()) return;
   S.rm = genInvRoom(S.run.seed + (S.run.stage || 1) * 7919, S.run.chap);
   const P = S.rm.pts;
-  S.cap = { pts: P, i: 0, x: P[0].x, y: P[0].y, r: 52, p: 0, need: 11, done: false, contested: false, bossUp: false };
+  S.cap = { pts: P, i: 0, x: P[0].x, y: P[0].y, r: 52, p: 0, need: (S.run.n || 1) > 1 ? 11 : 9, done: false, contested: false, bossUp: false };
   S.capField = bfs(S.rm, [navCell(S.cap.x, S.cap.y)]);
   setTimeout(() => toast(S.rm && S.rm.beach ? 'Invasion! Storm the beach and take 3 points' : 'Invasion! Push up the field and take 3 points', 2.6), 60);
 }
@@ -2887,7 +2887,7 @@ function invPlan() {
     const k = 2 + pi + (n - 1) * 2 + Math.floor(S.run.chap / 4);
     for (let i = 0; i < k; i++) { const s = near(pt, k, i); if (S.rm.block[navCell(s.x, s.y)]) continue; S.spawnQ.push({ t: .3 + i * .05, type: foot[Math.floor(R() * foot.length)], x: s.x, y: s.y, hold: pi + 1 }); }
     if (pi === 1) { S.spawnQ.push({ t: .5, type: 'heavy', x: pt.x, y: pt.y - 50, hold: 2, elite: 1 }); if (S.run.chap >= 2) S.spawnQ.push({ t: .6, type: 'panzer', x: pt.x + 70, y: pt.y - 80, hold: 2 }); }
-    if (pi === 2) S.spawnQ.push({ t: .6, type: invBossType(), x: pt.x, y: pt.y - 60, hold: 3, mk: .36 });
+    if (pi === 2) S.spawnQ.push({ t: .6, type: invBossType(), x: pt.x, y: pt.y - 60, hold: 3, mk: n > 1 ? .36 : .24 });
   });
 }
 function invTick(dt) {
@@ -2903,18 +2903,18 @@ function invTick(dt) {
   if (inZ && !C.bossUp) { C.p = Math.min(1, C.p + dt / C.need * (1 + .3 * (inZ - 1)) * (foes ? .5 : 1)); I.held = (I.held || 0) + dt; }
   if (C.p >= 1) return last ? invCaptured() : invPointTaken();
   if (!near) return;
-  const lvl = Math.min(22, (S.run.chap - 1) * 6 + Math.floor(stg()) + 1), cap = 7 + 3 * (I.n - 1) + Math.min(2, Math.floor(S.run.chap / 4));
+  const lvl = Math.min(22, (S.run.chap - 1) * 6 + Math.floor(stg()) + 1), cap = (I.n > 1 ? 7 : 6) + 3 * (I.n - 1) + Math.min(2, Math.floor(S.run.chap / 4));
   const foot = invFoot(lvl);
   // infantry from every side
   I.infT -= dt;
   if (I.infT <= 0 && S.en.length < cap) {
-    I.infT = rnd(6, 8) * (C.bossUp ? 1.6 : 1) / (1 + .25 * (I.n - 1)) / (S.run.vet ? 1.15 : 1);
+    I.infT = (I.n > 1 ? rnd(6, 8) : rnd(8, 10)) * (C.bossUp ? (I.n > 1 ? 1.6 : 2.1) : 1) / (1 + .25 * (I.n - 1)) / (S.run.vet ? 1.15 : 1);
     const side = [-1, 1, 0][Math.floor(R() * 3)], k = 2 + (R() < .35 + S.run.chap * .02 + (I.n - 1) * .3 ? 1 : 0);
     for (let i = 0; i < k; i++) { const s = invEdgeSpot(side); if (s) S.spawnQ.push({ t: .1 + i * .35, type: foot[Math.floor(R() * foot.length)], x: s.x, y: s.y }); }
   }
   // troop trucks drive in from the sides and drop off a squad
   I.truckT -= dt;
-  if (I.truckT <= 0 && S.en.length < cap - 1 && I.trucks < 1 + C.i + Math.min(2, Math.floor(S.run.chap / 4)) + (I.n > 1 ? 1 : 0)) {
+  if (I.truckT <= 0 && !(C.bossUp && I.n < 2) && S.en.length < cap - 1 && I.trucks < 1 + C.i + Math.min(2, Math.floor(S.run.chap / 4)) + (I.n > 1 ? 1 : 0)) {
     I.truckT = rnd(10, 13);
     const side = R() < .5 ? -1 : 1, kind = S.run.chap >= 3 && R() < .4 && EN.htrack ? 'htrack' : 'truck';
     for (let i = 0; i < 10; i++) {
@@ -2940,7 +2940,7 @@ function invNext(i) {
   C.i = i; statAdd('points'); C.p = 0; C.x = C.pts[i].x; C.y = C.pts[i].y; C.contested = false;
   if (S.inv) { S.inv.tanks = 0; S.inv.infT = 3; S.inv.truckT = 7; }
   S.capField = bfs(S.rm, [navCell(C.x, C.y)]);
-  const me = S.me; if (me && !me.dn) me.hp = Math.min(me.mhp, me.hp + me.mhp * .3);
+  const me = S.me; if (me && !me.dn) me.hp = Math.min(me.mhp, me.hp + me.mhp * (S.run.n > 1 ? .3 : .45));
   toast(i === C.pts.length - 1 ? 'Point taken! Last push: the HQ' : 'Point taken! Push up to the next one', 2.2); sfx('stageclr'); S.shake = 5;
 }
 function invCaptured() {
@@ -4109,7 +4109,7 @@ function openCust(cls) {
   openOv(`<h2>Customize your ${esc(CLASSES[cls].name)}</h2>
     <div class="custHero">${prev ? `<img src="${prev}" alt="">` : ''}</div>
     ${CUST_ROWS.map(([k, lab]) => `<div class="custRow"><div class="muted">${lab}</div><div class="cchips">${CUST[k].map((o, i) => { const open = custOpen(k, i), sw = k === 'skin' || k === 'hair' || (k === 'scarf' && o[0] && o[0][0] === '#') ? `<i style="background:${o[0]}"></i>` : ''; return `<button class="cc${i === cur[k] ? ' sel' : ''}" data-k="${k}" data-i="${i}" ${open ? '' : 'disabled'}>${sw}${o[1]}${open ? '' : ' · Lv ' + o[2]}</button>`; }).join('')}</div></div>`).join('')}
-    <p class="muted" style="font-size:14px">Each soldier type keeps its own look. Your squad sees it too.</p>
+    <p class="muted" style="font-size:14px">Each soldier type keeps its own look.</p>
     <div class="row"><button class="ghost" id="cuRand">Surprise me</button><button class="main" id="cuOk">Done</button></div>`);
   const set = o => { META.cust[cls] = custCode(o); saveMeta(); openCust(cls); };
   document.querySelectorAll('.cc').forEach(b => b.onclick = () => { const o = custIdx(window.myCust(cls)); o[b.dataset.k] = +b.dataset.i; sfx('pick'); set(o); });
@@ -4379,4 +4379,20 @@ function dailyCheck() {
   setTimeout(() => { if (S.scr !== 'menu' || UI.ov) { toast('Daily supply drop: 🪙 ' + c, 2); return; } openOv(`<h2>Daily supply drop</h2><p class="muted">Day ${day} of 7. Come back tomorrow for more; day 7 pays the most.</p><div class="dailyRow">${DAILY.map((v, i) => `<span class="${i < day ? 'got' : ''}${i === day - 1 ? ' now' : ''}"><b>Day ${i + 1}</b>🪙 ${v}</span>`).join('')}</div><div class="row"><button class="main" id="dlOk">Collect 🪙 ${c}</button></div>`); $('#dlOk').onclick = () => { closeOv(); refreshMenu(); sfx('pick'); }; }, 900);
 }
 setTimeout(dailyCheck, 1200);
-// single-player build extras
+// ===== single-player build extras =====
+// Phone buzzes (haptics) in the iPhone app for the moments that matter: getting hit, bosses,
+// clearing a stage, winning or losing. On the web nothing changes.
+(function () {
+  const Hp = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
+  const KIND = { hurt: ['impact', 'LIGHT', .12], bosshorn: ['impact', 'HEAVY', .5], stageclr: ['note', 'SUCCESS', .5], win: ['note', 'SUCCESS', .5], lose: ['note', 'ERROR', .5], shield: ['impact', 'MEDIUM', .3], elite: ['impact', 'MEDIUM', .4], combo: ['impact', 'MEDIUM', .3], pick: ['sel', null, .08], tick: ['sel', null, .08] };
+  const last = {};
+  window.hap = (k) => {
+    const h = Hp(), d = KIND[k]; if (!h || !d || S.harness) return;
+    const now = performance.now() / 1000; if (now - (last[k] || 0) < d[2]) return; last[k] = now;
+    try { if (d[0] === 'impact') h.impact({ style: d[1] }); else if (d[0] === 'note') h.notification({ type: d[1] }); else h.selectionChanged(); } catch (e) { }
+  };
+  const _sfx = sfx;
+  sfx = function (k) { const r = _sfx.apply(this, arguments); if (Hp()) window.hap(k); return r; };
+})();
+// Coming back to the app after it was in the background: wake the sound back up on the next touch.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { const wake = () => { try { audioOn(); } catch (e) { } window.removeEventListener('pointerdown', wake, true); }; window.addEventListener('pointerdown', wake, true); } });

@@ -914,7 +914,7 @@ function updateFx(dt) {
 // ---------- sound: small synth with noise for gunshots and blasts (starts on first tap) ----------
 let AC = null, lastSfx = {}, NOISE = null, MASTER = null, sfxCount = 0;
 function audioOn() {
-  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  if (AC) { if (AC.state !== 'running') { try { AC.resume(); } catch (e) { } } return; } // iOS also uses 'interrupted' after a call
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
     MASTER = AC.createDynamicsCompressor(); MASTER.threshold.value = -14; MASTER.ratio.value = 6; MASTER.connect(AC.destination);

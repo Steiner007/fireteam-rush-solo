@@ -210,7 +210,7 @@ function holdRecord(waves) {
 }
 function holdBoardHtml(hi) {
   const b = holdBoard(); if (!b.length) return '<p class="muted">No scores yet. Hold the line to set the first one.</p>';
-  return `<table class="board"><tr><th>#</th><th>Squad</th><th>Waves</th><th>Place</th></tr>${b.map((r, i) => `<tr class="${hi === i ? 'hi' : ''}"><td>${i + 1}</td><td>${esc(r.n)}</td><td><b>${r.w}</b>${r.v ? ' V' : ''}</td><td>${esc(CHAPS[r.l - 1] ? CHAPS[r.l - 1].name : '')}</td></tr>`).join('')}</table>`;
+  return `<table class="board"><tr><th>#</th><th>Soldier</th><th>Waves</th><th>Place</th></tr>${b.map((r, i) => `<tr class="${hi === i ? 'hi' : ''}"><td>${i + 1}</td><td>${esc(r.n)}</td><td><b>${r.w}</b>${r.v ? ' V' : ''}</td><td>${esc(CHAPS[r.l - 1] ? CHAPS[r.l - 1].name : '')}</td></tr>`).join('')}</table>`;
 }
 const holdWaves = () => S.run ? ((S.run.stage || 1) - 1) * 10 + S.run.room - (S.roomCleared ? 0 : 1) : 0;
 

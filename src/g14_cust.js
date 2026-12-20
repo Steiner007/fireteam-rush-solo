@@ -21,7 +21,7 @@ function openCust(cls) {
   openOv(`<h2>Customize your ${esc(CLASSES[cls].name)}</h2>
     <div class="custHero">${prev ? `<img src="${prev}" alt="">` : ''}</div>
     ${CUST_ROWS.map(([k, lab]) => `<div class="custRow"><div class="muted">${lab}</div><div class="cchips">${CUST[k].map((o, i) => { const open = custOpen(k, i), sw = k === 'skin' || k === 'hair' || (k === 'scarf' && o[0] && o[0][0] === '#') ? `<i style="background:${o[0]}"></i>` : ''; return `<button class="cc${i === cur[k] ? ' sel' : ''}" data-k="${k}" data-i="${i}" ${open ? '' : 'disabled'}>${sw}${o[1]}${open ? '' : ' · Lv ' + o[2]}</button>`; }).join('')}</div></div>`).join('')}
-    <p class="muted" style="font-size:14px">Each soldier type keeps its own look. Your squad sees it too.</p>
+    <p class="muted" style="font-size:14px">Each soldier type keeps its own look.</p>
     <div class="row"><button class="ghost" id="cuRand">Surprise me</button><button class="main" id="cuOk">Done</button></div>`);
   const set = o => { META.cust[cls] = custCode(o); saveMeta(); openCust(cls); };
   document.querySelectorAll('.cc').forEach(b => b.onclick = () => { const o = custIdx(window.myCust(cls)); o[b.dataset.k] = +b.dataset.i; sfx('pick'); set(o); });

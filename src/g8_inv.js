@@ -36,7 +36,7 @@ function invSetup() {
   if (!invRound()) return;
   S.rm = genInvRoom(S.run.seed + (S.run.stage || 1) * 7919, S.run.chap);
   const P = S.rm.pts;
-  S.cap = { pts: P, i: 0, x: P[0].x, y: P[0].y, r: 52, p: 0, need: 11, done: false, contested: false, bossUp: false };
+  S.cap = { pts: P, i: 0, x: P[0].x, y: P[0].y, r: 52, p: 0, need: (S.run.n || 1) > 1 ? 11 : 9, done: false, contested: false, bossUp: false };
   S.capField = bfs(S.rm, [navCell(S.cap.x, S.cap.y)]);
   setTimeout(() => toast(S.rm && S.rm.beach ? 'Invasion! Storm the beach and take 3 points' : 'Invasion! Push up the field and take 3 points', 2.6), 60);
 }
@@ -61,7 +61,7 @@ function invPlan() {
     const k = 2 + pi + (n - 1) * 2 + Math.floor(S.run.chap / 4);
     for (let i = 0; i < k; i++) { const s = near(pt, k, i); if (S.rm.block[navCell(s.x, s.y)]) continue; S.spawnQ.push({ t: .3 + i * .05, type: foot[Math.floor(R() * foot.length)], x: s.x, y: s.y, hold: pi + 1 }); }
     if (pi === 1) { S.spawnQ.push({ t: .5, type: 'heavy', x: pt.x, y: pt.y - 50, hold: 2, elite: 1 }); if (S.run.chap >= 2) S.spawnQ.push({ t: .6, type: 'panzer', x: pt.x + 70, y: pt.y - 80, hold: 2 }); }
-    if (pi === 2) S.spawnQ.push({ t: .6, type: invBossType(), x: pt.x, y: pt.y - 60, hold: 3, mk: .36 });
+    if (pi === 2) S.spawnQ.push({ t: .6, type: invBossType(), x: pt.x, y: pt.y - 60, hold: 3, mk: n > 1 ? .36 : .24 });
   });
 }
 function invTick(dt) {
@@ -77,18 +77,18 @@ function invTick(dt) {
   if (inZ && !C.bossUp) { C.p = Math.min(1, C.p + dt / C.need * (1 + .3 * (inZ - 1)) * (foes ? .5 : 1)); I.held = (I.held || 0) + dt; }
   if (C.p >= 1) return last ? invCaptured() : invPointTaken();
   if (!near) return;
-  const lvl = Math.min(22, (S.run.chap - 1) * 6 + Math.floor(stg()) + 1), cap = 7 + 3 * (I.n - 1) + Math.min(2, Math.floor(S.run.chap / 4));
+  const lvl = Math.min(22, (S.run.chap - 1) * 6 + Math.floor(stg()) + 1), cap = (I.n > 1 ? 7 : 6) + 3 * (I.n - 1) + Math.min(2, Math.floor(S.run.chap / 4));
   const foot = invFoot(lvl);
   // infantry from every side
   I.infT -= dt;
   if (I.infT <= 0 && S.en.length < cap) {
-    I.infT = rnd(6, 8) * (C.bossUp ? 1.6 : 1) / (1 + .25 * (I.n - 1)) / (S.run.vet ? 1.15 : 1);
+    I.infT = (I.n > 1 ? rnd(6, 8) : rnd(8, 10)) * (C.bossUp ? (I.n > 1 ? 1.6 : 2.1) : 1) / (1 + .25 * (I.n - 1)) / (S.run.vet ? 1.15 : 1);
     const side = [-1, 1, 0][Math.floor(R() * 3)], k = 2 + (R() < .35 + S.run.chap * .02 + (I.n - 1) * .3 ? 1 : 0);
     for (let i = 0; i < k; i++) { const s = invEdgeSpot(side); if (s) S.spawnQ.push({ t: .1 + i * .35, type: foot[Math.floor(R() * foot.length)], x: s.x, y: s.y }); }
   }
   // troop trucks drive in from the sides and drop off a squad
   I.truckT -= dt;
-  if (I.truckT <= 0 && S.en.length < cap - 1 && I.trucks < 1 + C.i + Math.min(2, Math.floor(S.run.chap / 4)) + (I.n > 1 ? 1 : 0)) {
+  if (I.truckT <= 0 && !(C.bossUp && I.n < 2) && S.en.length < cap - 1 && I.trucks < 1 + C.i + Math.min(2, Math.floor(S.run.chap / 4)) + (I.n > 1 ? 1 : 0)) {
     I.truckT = rnd(10, 13);
     const side = R() < .5 ? -1 : 1, kind = S.run.chap >= 3 && R() < .4 && EN.htrack ? 'htrack' : 'truck';
     for (let i = 0; i < 10; i++) {
@@ -114,7 +114,7 @@ function invNext(i) {
   C.i = i; statAdd('points'); C.p = 0; C.x = C.pts[i].x; C.y = C.pts[i].y; C.contested = false;
   if (S.inv) { S.inv.tanks = 0; S.inv.infT = 3; S.inv.truckT = 7; }
   S.capField = bfs(S.rm, [navCell(C.x, C.y)]);
-  const me = S.me; if (me && !me.dn) me.hp = Math.min(me.mhp, me.hp + me.mhp * .3);
+  const me = S.me; if (me && !me.dn) me.hp = Math.min(me.mhp, me.hp + me.mhp * (S.run.n > 1 ? .3 : .45));
   toast(i === C.pts.length - 1 ? 'Point taken! Last push: the HQ' : 'Point taken! Push up to the next one', 2.2); sfx('stageclr'); S.shake = 5;
 }
 function invCaptured() {
