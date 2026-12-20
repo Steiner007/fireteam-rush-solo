@@ -1,0 +1,11 @@
+{
+  "appId": "com.steiner007.fireteamrush",
+  "appName": "Fireteam Rush",
+  "webDir": "docs",
+  "backgroundColor": "#151a10",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#151a10",
+    "scrollEnabled": false
+  }
+}
