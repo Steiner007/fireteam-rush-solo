@@ -1,7 +1,7 @@
 // Offline cache for Fireteam Rush. Every file the game needs is saved on the first visit,
 // so the game plays with no connection after that.
-const CACHE = 'fr-solo-a24faf90ea';
-const FILES = ['./', 'index.html', 'boot.js', 'game.js', 'r3d.js', 'three.module.min.js', 'manifest.webmanifest',
+const CACHE = 'fr-solo-9f786708bc';
+const FILES = ['./', 'index.html', 'boot.js', 'app.js', 'game.js', 'r3d.js', 'peer-room.js', 'peerjs.min.js', 'three.module.min.js', 'manifest.webmanifest',
   'fonts/barlow-500.woff2', 'fonts/barlow-600.woff2', 'fonts/barlow-700.woff2', 'fonts/saira-stencil.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

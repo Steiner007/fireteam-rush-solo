@@ -199,6 +199,10 @@ function makePerson(look) {
   if (look.sheath) { const sh = mesh(G.rbox, M('#3a2a1a'), .07, .3, .05, -.16, .42, .34, torso, false); sh.rotation.z = .35; }
   if (look.hipPack) { const hp = look.hipPack; mesh(G.rbox, M(hp === 'tnt' ? '#b8402a' : hp === 'medbag' ? '#e8e4d6' : '#4f5a33'), .2, .22, .16, .4, .02, -.08, torso); if (hp === 'medbag') mesh(G.box, M('#e23b3b'), .05, .1, .02, .51, .03, -.08, torso, false); }
   if (look.strap) { const s = mesh(G.box, M('#3a3028'), .08, .75, .04, 0, .32, .3, torso); s.rotation.z = .7; }
+  if (look.apron) { mesh(G.box, M('#f4f4ee', { roughness: .9 }), .62, .7, .04, 0, .12, look.belly ? .45 : .31, torso); mesh(G.box, M('#f4f4ee'), .5, .03, .03, 0, .5, .3, torso, false); }
+  if (look.radio) { mesh(roundedBox(1, 1, 1, .2), M('#4a5038'), .46, .5, .26, 0, .32, -.38, torso); const ant = mesh(G.cyl, M('#2a2a2a', { metalness: .4 }), .02, .02, 1.3, .14, 1.0, -.42, torso, false); ant.rotation.z = -.1; }
+  if (look.bugle) { const bg = pivot(torso, .36, .05, .22); bg.rotation.z = .3; const brass = M('#d8b040', { metalness: .8, roughness: .25 }); mesh(G.cyl, brass, .04, .04, .5, 0, 0, 0, bg); mesh(G.cone, brass, .14, .14, .2, 0, -.32, 0, bg).rotation.x = Math.PI; }
+  if (look.clover) for (const [x, y] of [[0, .05], [-.05, -.02], [.05, -.02]]) mesh(G.sph, M('#3fae4a'), .06, .06, .02, -.22 + x, .52 + y, .3, torso, false);
   // packs on the back
   const P = look.pack;
   if (P === 'flamer') for (const sx of [-1, 1]) mesh(G.cap, M('#ffb52a', { metalness: .2, roughness: .35 }), .14, .2, .14, sx * .15, .35, -.36, torso);
@@ -222,6 +226,9 @@ function makePerson(look) {
     if (look.band) mesh(G.torus, M(look.band, { metalness: .5, roughness: .3, emissive: new THREE.Color(look.band).multiplyScalar(.25) }), .55, .55, .1, 0, .12, -.02, head, false).rotation.x = Math.PI / 2;
     if (H === 'para') for (const sx of [-1, 1]) { const a = mesh(G.box, M('#3a3226'), .04, .36, .04, sx * .3, -.08, .14, head, false); a.rotation.z = sx * .45; mesh(G.sph, M('#3a3226'), .1, .06, .08, 0, -.3, .3, head, false); }
     for (const sx of [-1, 1]) { const st = mesh(G.box, M('#3a3226', { roughness: .8 }), .03, .3, .03, sx * .4, -.12, .06, head, false); st.rotation.z = sx * .25; }
+  } else if (H === 'chef') { // tall white cook's hat
+    const cm = M('#f6f6f2', { roughness: .9 });
+    mesh(G.cyl, cm, .46, .46, .14, 0, .3, -.02, head); const top = mesh(G.sph, cm, .56, .5, .56, 0, .62, -.02, head); top.scale.set(.56, .44, .56);
   } else if (H === 'fieldcap') { // soft cotton field cap with a short bill
     const cm = M(hc, { roughness: .85 });
     mesh(G.hemi, cm, .5, .36, .5, 0, .16, -.02, head);
@@ -313,7 +320,16 @@ const CLS_LOOK = {
   medic: { hat: 'medic', uni: '#8a9a5a', dk: '#56633a', armband: '#f4f4f0' },
   ranger: { hat: 'watch', hatCol: '#2e3226', uni: '#5a6640', dk: '#353d22', paint: true, sheath: true },
   handler: { hat: 'fieldcap', hatCol: '#8a7f58', uni: '#8a805a', dk: '#5a5238', armband: '#3d7bd6', leash: true },
-  guard: { hat: 'm1', hatCol: '#4f5a2e', uni: '#666e48', dk: '#40462c', pads: true, helmScale: 1.14, strap: true }
+  guard: { hat: 'm1', hatCol: '#4f5a2e', uni: '#666e48', dk: '#40462c', pads: true, helmScale: 1.14, strap: true },
+  scout: { hat: 'watch', hatCol: '#5a6640', uni: '#7a8a50', dk: '#4a552e', goggles: '#c8d86a' },
+  mg: { hat: 'm1', hatCol: '#56603a', uni: '#76804a', dk: '#4a5228', bandolier: true, pads: true, gloves: '#4a3a2e' },
+  radioman: { hat: 'm1', hatCol: '#5f6e36', uni: '#7a8a4c', dk: '#4b5629', radio: true },
+  engineer: { hat: 'm1', hatCol: '#5a6438', uni: '#7c8248', dk: '#4c5229', goggles: '#e8a040', gloves: '#5a4028', plates: '#6a6a48' },
+  para: { hat: 'para', hatCol: '#4f5a2e', uni: '#8a8a5a', dk: '#5a5a38', strap: true },
+  cook: { hat: 'chef', hatCol: '#f4f4f0', uni: '#8a8a64', dk: '#5a5a40', apron: true, belly: true },
+  bugler: { hat: 'fieldcap', hatCol: '#8a7f58', uni: '#80884e', dk: '#50572d', bugle: true },
+  grandpa: { hat: 'fieldcap', hatCol: '#6e7254', uni: '#7a7e5a', dk: '#4c4e38', mustache: '#d8d8d0', glasses: true, skin: '#f0c8a0' },
+  lucky: { hat: 'boonie', hatCol: '#4e7030', uni: '#6f8a4a', dk: '#43562c', clover: true }
 };
 // gear the player has on, packed into one number so squadmates can see it too
 const GEAR_VIS = { h: [null, 'm1helm', 'parahelm'], v: [null, 'jacket', 'flak', 'trenchcoat'], b: [null, 'jump', 'combat'], p: [null, 'ammo', 'tnt', 'medbag'] };
@@ -336,7 +352,7 @@ function makeSoldier(cls, wp, lk, gearN, cust) {
     vest: gr.vest === 'jacket' || (!gr.vest && cls !== 'breach'), pouches: true,
     plates: K.plates || gr.vest === 'flak' ? (gr.vest === 'flak' ? '#55603a' : true) : false, coat: gr.vest === 'trenchcoat',
     pads: K.pads, bandolier: K.bandolier && !gr.vest, ghillie: K.ghillie, armband: K.armband, leash: K.leash, sheath: K.sheath, paint: K.paint, mask: K.mask && !(L && L.style),
-    helmScale: K.helmScale,
+    helmScale: K.helmScale, radio: K.radio, apron: K.apron, belly: K.belly, bugle: K.bugle, clover: K.clover, mustache: K.mustache, glasses: K.glasses, skin: K.skin,
     goggles: !L || !L.style ? K.goggles || null : null, gloves: K.gloves || null,
     boots: gr.boots === 'combat' ? '#2a2018' : gr.boots === 'jump' ? '#6b4426' : '#5a3a22', tallBoots: gr.boots === 'jump', jump: gr.boots === 'jump', gaiters: gr.boots === 'combat'
   };
@@ -403,6 +419,9 @@ function makeTrooper(t, kind) {
   if (t === 'smgE') return makePerson(Object.assign(base, { gun: 'smg', pack: null, pouches: true, strap: true, scale: 1.75 }));
   if (t === 'para') return makePerson(Object.assign(base, { gun: 'smg', helm: 'parahelm', helmCol: snow ? '#e8ecef' : '#5a5f58', pack: 'german', strap: true, tallBoots: false, scale: 1.75 }));
   if (t === 'dogh') return makePerson(Object.assign(base, { gun: 'pistol', helm: 'cap', helmCol: snow ? '#d8dde0' : '#5c625a', coat: true, pack: null, scale: 1.75 }));
+  if (t === 'mtn') return makePerson(Object.assign(base, { gun: 'kar', helm: 'fieldcap', helmCol: snow ? '#e8ecef' : '#5a6058', pack: 'german', strap: true, tallBoots: false, gaiters: true, scale: 1.72 }));
+  if (t === 'radio') { const o = makePerson(Object.assign(base, { gun: 'pistol', pack: 'ammo', helm: 'fieldcap', helmCol: snow ? '#e8ecef' : '#5c625a', scale: 1.75 })); const ant = mesh(G.cyl, M('#2a2a2a', { metalness: .4 }), .025, .025, 1.6, .16, 1.15, -.4, o.torso, false); ant.rotation.z = -.12; mesh(G.sph, M('#d8402a'), .06, .06, .06, .26, 1.95, -.4, o.torso, false); return o; }
+  if (t === 'ghost') return makePerson(Object.assign(base, { gun: 'sniper', uni: snow ? '#e6eaec' : '#5a6248', dk: snow ? '#c4cacd' : '#3a4030', helm: 'cap', helmCol: snow ? '#e8ecef' : '#4e5a38', ghillie: true, pack: null, scale: 1.72 }));
   if (t === 'engr') return makePerson(Object.assign(base, { gun: 'shovel', helm: 'fieldcap', helmCol: snow ? '#e8ecef' : '#6a7066', pack: 'tnt', vest: true, scale: 1.75 }));
   if (t === 'leader') return makePerson({ uni: '#7a7464', dk: '#4a463c', helm: 'leader', helmCol: '#6e6858', face: 'angry', mustache: true, boots: '#151515', tallBoots: true, belt: '#2a2420', coat: true, strap: true, gun: 'pistol', scale: 2.2, flashCol: [.55, .55, .55] });
 }
@@ -628,6 +647,30 @@ function makeArty() {
   const o = { root, body, kind: 'truck', parts: { hull, wheels }, t: 0, recoil: 0, hurt: 0, px: null, pz: null, speed: 0 };
   o.flash = flashable(root); return o;
 }
+// Kubelwagen: a small open gray car with a machine gunner standing in the back
+function makeKubel(kind) {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body); blob(root, 2); root.scale.setScalar(1.15);
+  const paint = M(kind === 'snow' ? '#d8dcd6' : '#7a7e72', { metalness: .2, roughness: .6 }), dark = M('#24261f', { roughness: .85 });
+  const hull = pivot(body, 0, 0, 0), wheels = [];
+  mesh(G.rbox, paint, 1.6, .55, 3.0, 0, .75, 0, hull); mesh(G.rbox, paint, 1.5, .3, .9, 0, 1.1, 1.0, hull);
+  mesh(G.box, dark, 1.3, .32, .04, 0, 1.3, .5, hull);
+  for (const sx of [-1, 1]) for (const z of [-1.0, 1.05]) { const w = pivot(hull, sx * .85, .42, z); const t = mesh(new THREE.CylinderGeometry(1, 1, 1, 14), M('#1e1e1c', { roughness: .9 }), .42, .28, .42, 0, 0, 0, w); t.rotation.z = Math.PI / 2; wheels.push(w); }
+  const g = makeTrooper('gunner', kind); g.root.scale.setScalar(.95); g.root.position.set(0, .55, -.7); hull.add(g.root); g.legL.visible = g.legR.visible = false;
+  const o = { root, body, kind: 'truck', parts: { hull, wheels }, t: 0, recoil: 0, hurt: 0, px: null, pz: null, speed: 0 };
+  o.flash = flashable(root); return o;
+}
+// six-tube rocket launcher on two wheels
+function makeNebel() {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body); blob(root, 2);
+  const paint = M('#6a7068', { metalness: .3, roughness: .55 }), dark = M('#24261f', { roughness: .85 });
+  const hull = pivot(body, 0, 0, 0), wheels = [];
+  for (const sx of [-1, 1]) { const w = pivot(hull, sx * .95, .6, 0); const t = mesh(new THREE.CylinderGeometry(1, 1, 1, 16), dark, .6, .2, .6, 0, 0, 0, w); t.rotation.z = Math.PI / 2; wheels.push(w); }
+  const rack = pivot(hull, 0, 1.2, .1); rack.rotation.x = -.45;
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; const tb = mesh(G.cyl, paint, .17, .17, 1.8, Math.cos(a) * .3, Math.sin(a) * .3, 0, rack); tb.rotation.x = Math.PI / 2; mesh(G.cyl, dark, .12, .12, .05, Math.cos(a) * .3, Math.sin(a) * .3, .92, rack, false).rotation.x = Math.PI / 2; }
+  for (const sx of [-1, 1]) { const tr = mesh(G.box, paint, .1, .1, 1.8, sx * .35, .3, -1.1, hull); tr.rotation.y = sx * .25; }
+  const o = { root, body, kind: 'truck', parts: { hull, wheels }, t: 0, recoil: 0, hurt: 0, px: null, pz: null, speed: 0 };
+  o.flash = flashable(root); return o;
+}
 // armored car: four wheels, a sloped gray hull and a small machine-gun turret
 function makeArmCar() {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body); blob(root, 2.1); root.scale.setScalar(1.05);
@@ -709,7 +752,7 @@ function makeMech() {
   const o = { root, body, kind: 'mech', parts: { hips, legL, legR, torso, guns, pilot }, t: 0, recoil: 0, hurt: 0, px: null, pz: null, speed: 0 };
   root.scale.setScalar(1.15); o.flash = flashable(root); return o;
 }
-const HUMAN = { grunt: 1, gunner: 1, mortar: 1, heavy: 1, officer: 1, shield: 1, sniper: 1, pyro: 1, medicE: 1, sapper: 1, rkt: 1, smgE: 1, dogh: 1, engr: 1, para: 1 };
+const HUMAN = { mtn: 1, radio: 1, ghost: 1, grunt: 1, gunner: 1, mortar: 1, heavy: 1, officer: 1, shield: 1, sniper: 1, pyro: 1, medicE: 1, sapper: 1, rkt: 1, smgE: 1, dogh: 1, engr: 1, para: 1 };
 // enemy models are kept and reused, so a new wave doesn't have to build them from scratch
 const enemyPool = new Map();
 const poolKey = (t, kind, foot) => t + ':' + (HUMAN[t] || t === 'turret' || t === 'general' ? kind : '') + (foot ? 'f' : '');
@@ -718,6 +761,19 @@ function takeEnemy(t, kind, foot) {
   let o = l && l.pop();
   if (o) resetActor(o); else { o = makeEnemy(t, kind, foot); o.poolKey = k; }
   return o;
+}
+// one of a kind paint for a stage boss: blend its body colors toward the boss's own color
+// (enemy materials are already this actor's own copies, so changing them touches nobody else)
+const tintTmp = new THREE.Color();
+function tintActor(o, tint) {
+  const key = tint || '';
+  if ((o.tintK || '') === key) return;
+  o.tintK = key; if (tint) tintTmp.set(tint);
+  o.root.traverse(m => {
+    if (!m.isMesh || !m.material || !m.material.isMeshStandardMaterial || m.material.transparent) return;
+    if (!m.userData.c0) m.userData.c0 = m.material.color.clone();
+    m.material.color.copy(m.userData.c0); if (tint) m.material.color.lerp(tintTmp, .45);
+  });
 }
 function giveBack(o) {
   scene.remove(o.root);
@@ -728,7 +784,7 @@ function giveBack(o) {
 function resetActor(o) {
   o.root.visible = true; o.root.position.set(0, 0, 0); o.root.rotation.set(0, 0, 0);
   o.body.rotation.set(0, 0, 0); o.body.position.set(0, 0, 0); o.body.scale.setScalar(1);
-  Object.assign(o, { dead: 0, recoil: 0, hurt: 0, px: null, pz: null, speed: 0, lastShots: null, lastHp: null, shotN: 0, reload: 0, kn: 0, au: 0, hy: null, vx: null, vz: null, dv: 0, _counted: false });
+  Object.assign(o, { spOff: 0, dead: 0, recoil: 0, hurt: 0, px: null, pz: null, speed: 0, lastShots: null, lastHp: null, shotN: 0, reload: 0, kn: 0, au: 0, hy: null, vx: null, vz: null, dv: 0, _counted: false });
   setFlash(o.flash, 0, [1, 1, 1]);
   if (o.gun) { o.gun.flash.visible = false; o.gun.light.intensity = 0; }
 }
@@ -787,6 +843,9 @@ function makeEnemy(t, kind, foot) {
   else if (t === 'htrack') { o = makeHalftrack(); o.root.scale.multiplyScalar(.74); }
   else if (t === 'flak') { o = makeNest(kind); o.root.scale.multiplyScalar(1.25); }
   else if (t === 'moto') o = makeMoto(kind);
+  else if (t === 'kubel') o = makeKubel(kind);
+  else if (t === 'nebel') o = makeNebel();
+  else if (t === 'tankette') { o = makePanzer(); o.root.scale.multiplyScalar(.7); }
   else if (t === 'walker') o = makeHalftrack();
   else if (t === 'gunship') o = makeBomber();
   else if (t === 'fuhrer') o = foot ? makeTrooper('leader') : makeMech();
@@ -864,8 +923,10 @@ function animEnemy(o, e, dt, time) {
   }
   // spawning: drop in from above (planes) or pop up out of a foxhole
   const sp = e.spawnT > 0 ? Math.min(1, e.spawnT / .8) : 0;
-  if (e.t === 'para' && e.spawnT > 0) { o.body.position.y = e.spawnT * 9; o.body.scale.setScalar(1); return; }
-  o.body.position.y = (o.body.position.y || 0) * (sp ? 0 : 1) - sp * 2.2; if (sp) o.body.scale.setScalar(1 - sp * .5); else o.body.scale.setScalar(1);
+  if (e.t === 'para' && e.spawnT > 0) { o.body.position.y = e.spawnT * 9; o.spOff = o.body.position.y; o.body.scale.setScalar(1); return; }
+  // move by the change in the foxhole offset only, so a body that skips the last spawn frames never stays sunk underground
+  if (sp) { o.body.position.y = -sp * 2.2; o.spOff = o.body.position.y; } else if (o.spOff) { o.body.position.y -= o.spOff; o.spOff = 0; }
+  if (sp) o.body.scale.setScalar(1 - sp * .5); else o.body.scale.setScalar(1);
 }
 
 // player tank
@@ -1246,6 +1307,8 @@ const P_SHIELD = pool(new THREE.SphereGeometry(1.7, 20, 14), new THREE.MeshBasic
 const P_DROP = pool(roundedBox(1.1, .9, 1.1, .12), M('#6b7d3a', { emissive: 0x332200 }), 20);
 const P_LANE = pool(G.plane, glow(0xff3b2f, .28), 20);
 const P_MARK = pool(G.ring, glow(0xff3b2f, .8), 40);
+const P_PRL = pool(G.plane, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .16, depthWrite: false }), 30), P_PRE = pool(G.plane, glow(0xff5a3a, .35), 60);
+const P_SPOT = pool(G.disc, glow(0xfff0a8, .38), 24), P_SPOTR = pool(G.ring, glow(0xfff6c8, .7), 24), P_BEAM = pool(G.plane, glow(0xfff0a8, .26), 60);
 const mm = new THREE.Matrix4(), qq = new THREE.Quaternion(), vv = new THREE.Vector3(), ss = new THREE.Vector3(), ee = new THREE.Euler(), cc = new THREE.Color();
 function put(im, x, y, z, s, yaw, sx, sz, color, pitch) {
   if (im.count >= im.instanceMatrix.count) return;
@@ -1260,7 +1323,7 @@ const P_SCORCH = pool(G.disc, new THREE.MeshBasicMaterial({ color: 0x1b1612, tra
 const P_MUZ = pool(new THREE.OctahedronGeometry(1, 0), glow(0xffe08a, .9), 60);
 const P_COIN = pool(new THREE.CylinderGeometry(.32, .32, .08, 16).rotateX(Math.PI / 2), M('#ffcc33', { metalness: .7, roughness: .25, emissive: 0x332200 }), 130);
 const P_ALERT = pool(new THREE.CapsuleGeometry(.12, .4, 3, 8), glow(0xff3b2f), 30), P_ALERTD = pool(new THREE.SphereGeometry(.14, 8, 6), glow(0xff3b2f), 30);
-const ALL_POOLS = [P_SHOCK, P_COIN, P_ALERT, P_ALERTD, P_CASE, P_DUST, P_SCORCH, P_MUZ, P_BUL, P_PEL, P_ROCK, P_FLAME, P_EB0, P_EB1, P_EB2, P_EBH, P_SPARK, P_SCRAP, P_BOOM, P_SMOKE, P_GREN, P_SHELL, P_HZ, P_HZF, P_HZK, P_ORB, P_ELITE, P_RV, P_CAP, P_CAPF, P_WX, P_SLASH, P_DRONE, P_SHIELD, P_DROP, P_LANE, P_MARK];
+const ALL_POOLS = [P_PRL, P_PRE, P_SPOT, P_SPOTR, P_BEAM, P_SHOCK, P_COIN, P_ALERT, P_ALERTD, P_CASE, P_DUST, P_SCORCH, P_MUZ, P_BUL, P_PEL, P_ROCK, P_FLAME, P_EB0, P_EB1, P_EB2, P_EBH, P_SPARK, P_SCRAP, P_BOOM, P_SMOKE, P_GREN, P_SHELL, P_HZ, P_HZF, P_HZK, P_ORB, P_ELITE, P_RV, P_CAP, P_CAPF, P_WX, P_SLASH, P_DRONE, P_SHIELD, P_DROP, P_LANE, P_MARK];
 
 // guns you pick up during a run show on the soldier. The first extra gun goes in the free hand
 // (double guns always do); any others ride on the back (sniper) or over the shoulder (launcher).
@@ -1434,6 +1497,7 @@ R3D.toScreen = (x, y, h, V) => { proj.set(wx(x), h || 0, wz(y)).project(camera);
 // FRAME
 // =====================================================================
 const actors = new Map();   // key -> {o, kind, seen}
+window.R3D_ACTORS = actors;
 let lastT = performance.now(), lastEbId = 0;
 function getActor(key, make) { let a = actors.get(key); if (!a) { a = { o: make(), seen: 0 }; scene.add(a.o.root); actors.set(key, a); } return a; }
 let frameNo = 0;
@@ -1492,7 +1556,9 @@ R3D.frame = (S, V, CH, EN) => {
       const cu = mine ? (window.myCust ? window.myCust(p.cls) : 0) : (p.cust | 0);
       const k2 = k + ':' + p.cls + ':' + (p.wp || '') + ':' + lk + ':' + gk + ':' + cu, a = getActor(k2, () => makeSoldier(p.cls, p.wp, lk, gk, cu)); live.add(k2);
       animSoldier(a.o, dt, { x: wx(p.x), z: wz(p.y), aim: p.aim, moving: mine ? p.moving : null, shots: p.shots, hp: p.hp, dn: p.dn, iframe: mine ? p.iframe : 0 });
-      extraGuns(a.o, p.up || {}, p.wp); upgradeLook(a.o, p.upc | 0);
+      const jail = !!(S.pr && !S.pr.done && S.phase === 'fight');
+      if (!jail) extraGuns(a.o, p.up || {}, p.wp); upgradeLook(a.o, p.upc | 0);
+      if (a.o.gunMount) a.o.gunMount.visible = !jail; if (a.o.extra) for (const kx in a.o.extra) if (a.o.extra[kx] && a.o.extra[kx].visible != null && jail) a.o.extra[kx].visible = false;
       if (p.ride && S.drv) { // standing in the truck bed
         let px = p.x, py = p.y;
         if (!mine && typeof drvTruck === 'function') { const T = drvTruck(), i = drvRiders().indexOf(p.peer); if (T && i >= 0) { const sp = seatPos(T, i); px = sp.x; py = sp.y; } }
@@ -1522,6 +1588,7 @@ R3D.frame = (S, V, CH, EN) => {
     const foot = (e.t === 'fuhrer' || e.t === 'general') && e.st >= 5, k = 'e' + e.id + (foot ? 'f' : ''); live.add(k);
     const a = getActor(k, () => takeEnemy(e.t, e.t === 'general' ? 'g' + (S.run.chap - 1) : kind, foot));
     if (e._recoil) { a.o.recoil = 1; e._recoil = 0; if (!EN[e.t].fly && a.o.kind !== 'person') muzzles.push({ x: wx(e.x) + Math.cos(e.ang || 0) * e.r * U * 1.6, z: wz(e.y) + Math.sin(e.ang || 0) * e.r * U * 1.6, y: EN[e.t].boss ? 2.6 : 1.3, t: 0 }); }
+    { const BP = typeof bossOf === 'function' ? bossOf(e) : null; tintActor(a.o, BP ? BP.tint : null); }
     animEnemy(a.o, e, dt, S.time);
     a.e = e;
   }
@@ -1556,6 +1623,26 @@ R3D.frame = (S, V, CH, EN) => {
     const k = Math.max(0, Math.min(1, (S.time - h.t0) / (h.land - h.t0))), r = h.r * U;
     put(P_HZ, wx(h.x), .06, wz(h.y), r); put(P_HZF, wx(h.x), .05, wz(h.y), r); put(P_HZK, wx(h.x), .07, wz(h.y), r * k);
     put(P_SHELL, wx(h.sx + (h.x - h.sx) * k), 1 + Math.sin(k * Math.PI) * 9, wz(h.sy + (h.y - h.sy) * k), 1);
+  }
+  // prison break: machine gun lanes, spotlights and tower searchlights
+  if (S.pr && !S.pr.done && typeof prBullets === 'function') {
+    const P = S.pr, t = P.t, pk = (CH[S.run.chap - 1] || {}).kind;
+    P.lanes.forEach((L, i) => {
+      put(P_PRL, 0, .03, wz(L.y), 1, 0, (W - 2 * WALL) * U, 5.4);
+      const ec = L.k === 'mg' ? '#ff5a3a' : '#ffe08a'; put(P_PRE, 0, .035, wz(L.y - 27), 1, 0, (W - 2 * WALL) * U, .12, ec); put(P_PRE, 0, .035, wz(L.y + 27), 1, 0, (W - 2 * WALL) * U, .12, ec);
+      if (L.k === 'mg') {
+        const k = 'prt' + i; live.add(k); const a = getActor(k, () => makeNest(pk)), x0 = L.dir > 0 ? WALL + 6 : W - WALL - 6;
+        a.o.root.position.set(wx(x0), 0, wz(L.y)); a.o.root.rotation.y = yawOf(L.dir > 0 ? 0 : Math.PI);
+        for (const b of prBullets(L, t, [])) { put(P_EB2, wx(b.x), 1.2, wz(b.y), 1, yawOf(b.dir > 0 ? 0 : Math.PI)); put(P_EBH, wx(b.x), 1.2, wz(b.y), .55); }
+      } else if (L.k === 'spot') {
+        for (const sp of prSpots(L, t)) { put(P_SPOT, wx(sp.x), .05, wz(sp.y), sp.r * U); put(P_SPOTR, wx(sp.x), .07, wz(sp.y), sp.r * U); }
+      } else {
+        const B = prBeam(L, t), k = 'prb' + i; live.add(k); const a = getActor(k, () => makeNest(pk));
+        a.o.root.position.set(wx(B.x), 0, wz(B.y)); a.o.root.rotation.y = yawOf(B.a);
+        for (let j = 0; j < 6; j++) { const f0 = j / 6, f1 = (j + 1) / 6, fm = (f0 + f1) / 2, d = B.len * fm; put(P_BEAM, wx(B.x + Math.cos(B.a) * d), .05 + j * .002, wz(B.y + Math.sin(B.a) * d), 1, yawOf(B.a), Math.max(.4, 2 * Math.tan(B.half) * d * U), B.len * U / 6); }
+        put(P_SPOT, wx(B.x), .06, wz(B.y), 1.4);
+      }
+    });
   }
   for (const c of S.coins || []) put(P_COIN, wx(c.x), .35 + (c.t < .45 ? Math.sin(c.t / .45 * Math.PI) * 1.2 : .1 * Math.sin(S.time * 6 + c.x)), wz(c.y), 1, S.time * 5 + c.x);
   for (const e of S.en) if (!e.spawnT && ((e.t === 'grunt' && e.st === 1) || (e.t === 'rusher' && e.st === 1) || (e.t === 'officer' && e.st === 1))) { const h = e.t === 'rusher' ? 2.4 : 4.6; put(P_ALERT, wx(e.x), h + .35, wz(e.y), 1); put(P_ALERTD, wx(e.x), h - .35, wz(e.y), 1); }
@@ -1672,16 +1759,6 @@ R3D.portrait = (cls, lk, wp, gk, upc, cust) => {
     pRenderer.render(sc, cam);
     return (portraitCache[pk] = pRenderer.domElement.toDataURL('image/png'));
   } catch (e) { return null; }
-};
-// app icon art: one soldier, close up, at any size (used to make the store icons)
-R3D.iconArt = (cls, wp, size, gk) => {
-  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(size, size, false); r.outputColorSpace = THREE.SRGBColorSpace;
-  const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xfff4e0, 0x6b5a3a, 1.7)); const l = new THREE.DirectionalLight(0xffffff, 2.4); l.position.set(-3, 6, 5); sc.add(l);
-  const o = makeSoldier(cls, wp || null, 0, gk | 0, 0); sc.add(o.root);
-  animSoldier(o, .016, { x: 0, z: 0, aim: Math.PI * .3, moving: false, shots: 0, hp: 1, dn: false, iframe: 0 });
-  o.root.rotation.y = .8; o.root.scale.setScalar(1);
-  const cam = new THREE.PerspectiveCamera(30, 1, .1, 50); cam.position.set(1.75, 2.75, 3.55); cam.lookAt(0, 1.28, 0);
-  r.render(sc, cam); const url = r.domElement.toDataURL('image/png'); r.dispose(); return url;
 };
 // gun icons for the Armory, drawn from the same models the soldiers carry
 const gunIconCache = {};

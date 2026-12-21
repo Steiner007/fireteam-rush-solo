@@ -1,10 +1,11 @@
-// Fireteam Rush (single player) start-up.
+// Fireteam Rush start-up.
 // In the iPhone app, saves are also kept in the app's own storage (Capacitor Preferences),
 // so iOS clearing web storage can't wipe progress. On the web, saves live in localStorage.
 (function () {
   var P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Preferences;
   function load(src, mod, cb) { var s = document.createElement('script'); if (mod) s.type = 'module'; else s.async = false; s.src = src; if (cb) s.onload = cb; document.body.appendChild(s); }
-  function start() { load('game.js', false, function () { load('r3d.js', true); }); }
+  window.FR_NO_LOBBY = true; // no public lobby: squads join by private code only
+  function start() { load('peerjs.min.js', false); load('peer-room.js', false); load('game.js', false); load('app.js', false, function () { load('r3d.js', true); }); }
   if (P) {
     window.__frMirror = function (k, v) { try { if (v == null) P.remove({ key: k }); else P.set({ key: k, value: v }); } catch (e) { } };
     var done = false, go = function () { if (!done) { done = true; start(); } };

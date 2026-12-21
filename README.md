@@ -1,6 +1,8 @@
-# Fireteam Rush (single player)
+# Fireteam Rush (iPhone app)
 
-A cartoon World War 2 shooter for phones. This is the single-player version: no accounts, no online play, and it plays fully offline. Progress is saved on the phone.
+A cartoon World War 2 shooter for phones: solo, or with up to 3 friends by a private 4-letter squad code. This repo turns the co-op game from github.com/Steiner007/fireteam-rush into the App Store app. Solo plays fully offline; progress is saved on the phone.
+
+The earlier single-player-only version is kept on the `solo-1.0` branch.
 
 - **Play in a browser:** https://steiner007.github.io/fireteam-rush-solo/ (works once the repo is public and GitHub Pages is on, see below)
 - **Privacy policy:** `docs/privacy.html` (online at https://steiner007.github.io/fireteam-rush-solo/privacy.html)
@@ -10,7 +12,8 @@ A cartoon World War 2 shooter for phones. This is the single-player version: no 
 
 | Folder / file | What it is |
 | --- | --- |
-| `src/` | Game source. `build.sh` joins it into `docs/game.js` and `docs/r3d.js`. |
+| `coop/` | An exact copy of the co-op game from Steiner007/fireteam-rush (commit in `coop/SOURCE-COMMIT.txt`). |
+| `tools/make-app.py` | Copies `coop/` into `docs/` with the small app changes listed at the top of the script. |
 | `docs/` | The finished web game (this is what GitHub Pages serves and what goes inside the iPhone app). |
 | `ios/` | The Xcode project for the iPhone app (made with Capacitor 9). |
 | `capacitor.config.json` | App name **Fireteam Rush**, bundle ID **com.steiner007.fireteamrush**. |
@@ -37,7 +40,7 @@ A cartoon World War 2 shooter for phones. This is the single-player version: no 
 
 ## Updating the game later
 
-Change files in `src/`, then run `sh build.sh` (web) and `npx cap sync ios` (app). In Xcode raise the version (App > General > Version 1.1, Build 2), Archive and upload again.
+Copy the newest files from the fireteam-rush repo into `coop/`, run `python3 tools/make-app.py`, then run `setup-mac.sh` again on the Mac (it pulls, builds and syncs). In Xcode raise the Build number (App > General > Build), Archive and upload again.
 
 ## Notes
 

@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Fireteam Rush</title>
-<meta name="description" content="Fireteam Rush: a cartoon World War 2 single-player phone shooter. Fight across Europe, collect gear, grow your skill tree and take down every commander.">
-<meta name="theme-color" content="#151a10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Fireteam Rush">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#151a10">
+
+<meta name="description" content="Fireteam Rush: a cartoon World War 2 phone shooter. Play solo or with up to 3 friends.">
 <style>
 @font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format('woff2')}
 @font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format('woff2')}
 @font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700 900;font-display:swap;src:url(fonts/barlow-700.woff2) format('woff2')}
 @font-face{font-family:'Saira Stencil One';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/saira-stencil.woff2) format('woff2')}
-/* single-player build: online squads, friends and quick chat are not part of this version */
-#bOnline,#bFriends,#bReset,#online,#friends,#qcB,#qcRow,#onWar,#onResume{display:none!important}
+#bFriends,#friends,#onInvF,#bReset{display:none!important}
 </style>
 <style>
 :root{color-scheme:dark;--olive:#4b5a2a;--olive2:#36421d;--khaki:#d9c48c;--ink:#f3efe0;--deep:#151a10;--acc:#ff7a1a;--red:#e2463a;--sa-t:env(safe-area-inset-top,0px);--sa-b:env(safe-area-inset-bottom,0px);--sa-l:env(safe-area-inset-left,0px);--sa-r:env(safe-area-inset-right,0px)}
@@ -43,20 +43,36 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 input.tin{font:700 22px 'Barlow Condensed',sans-serif;width:100%;padding:12px 14px;border-radius:12px;border:2px solid #ffffff30;background:#00000055;color:var(--ink);min-height:52px}
 #menu{justify-content:flex-end;background:linear-gradient(#0000 30%,#151a10ee 62%)}
 #menu .btns{display:grid;gap:12px;width:100%;max-width:420px;margin:0 auto}
-#menu .head{position:absolute;top:calc(var(--sa-t) + 26px);left:0;right:0;text-align:center;padding:0 16px}
+#menu .head{position:relative;text-align:center;padding:12px 0 14px;pointer-events:none;flex:none}
+#menu .btns{margin-top:auto;flex:none}
+@media (max-height:760px){#menu h1{font-size:clamp(34px,10vw,48px)}#menu .tag{font-size:16px}#menu .btns{gap:9px}}
+@media (max-height:640px){#menu .tag{display:none}#menu .head{padding:4px 0 8px}}
 #menu .tag{font-size:20px;color:#fff;text-shadow:0 2px 4px #000a;margin-top:6px}
-.build{position:absolute;right:calc(var(--sa-r) + 10px);bottom:calc(var(--sa-b) + 6px);font-size:13px;color:#ffffff99;font-weight:600}
+.build{pointer-events:none;position:absolute;right:calc(var(--sa-r) + 10px);bottom:calc(var(--sa-b) + 6px);font-size:13px;color:#ffffff99;font-weight:600}
 .backrow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .iconbtn{min-height:44px;min-width:44px;padding:0 12px;font-size:26px;background:#ffffff14;border-color:#0004}
 #classes,#online,#friends,#war{background:radial-gradient(120% 80% at 50% 0,#3c4a22,#151a10 70%)}
-.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 10px}
-.cc{background:#00000040;border:2px solid #ffffff1a;border-radius:14px;padding:6px 4px 8px;text-align:center;cursor:pointer;min-height:44px;font-weight:700}
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.cc{position:relative;background:#00000040;border:2px solid #ffffff14;border-radius:14px;padding:4px 2px 6px;text-align:center;cursor:pointer;min-height:44px;font-weight:700;display:block}
 .cc canvas{width:100%;aspect-ratio:1;display:block}
-.cc b{display:block;font-size:17px;line-height:1.05}
-.cc small{display:block;font-size:13px;color:#c9c3ad;font-weight:600}
+.cc b{display:block;font-size:13px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
 .cc.sel{border-color:var(--acc);background:#ff7a1a26}
-.cc.lock canvas{filter:grayscale(1) brightness(.45)}
-.cc.lock{opacity:.8}
+.cc.lock canvas{filter:grayscale(1) brightness(.4)}
+.cc.lock b{color:#9a9686}
+.cc .lk{position:absolute;top:4px;right:6px;font-size:13px}
+.chero{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:center;background:#00000045;border:1px solid #ffffff14;border-radius:16px;padding:10px;margin:2px 0 8px}
+.chero canvas{width:104px;height:104px;display:block}
+.chero h3{margin:0;font-size:22px;line-height:1.05}
+.chero .role{display:inline-block;font-size:12px;letter-spacing:.5px;text-transform:uppercase;padding:2px 8px;border-radius:8px;background:#ffffff18;margin:4px 0 4px}
+.chero .perk{font-size:15px;color:var(--khaki);margin:0 0 2px;line-height:1.2}
+.chero .desc{font-size:14px;color:#c9c3ad;margin:0;line-height:1.2}
+.chero .stats4{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.chero .stats4 .stat{margin:0;font-size:13px;grid-template-columns:4.2em 1fr}
+.chero .gun{grid-column:1/3;font-size:13px;color:#c9c3ad;margin:0}
+.chero .lockl{grid-column:1/3;color:#ffd08a;margin:0;font-size:14px}
+.ctabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 6px;scrollbar-width:none}
+.ctabs button{flex:none;font-size:14px;padding:6px 12px;min-height:0;border-radius:20px;background:#ffffff12}
+.ctabs button.sel{background:var(--acc);color:#1a1a10}
 .cinfo{background:#00000040;border-radius:14px;padding:10px 12px;margin-bottom:10px}
 .cinfo h3{margin:0;font-size:24px}
 .stat{display:grid;grid-template-columns:5.2em 1fr;align-items:center;gap:8px;font-size:15px;margin-top:3px}
@@ -211,10 +227,10 @@ input.tin{font:700 22px 'Barlow Condensed',sans-serif;width:100%;padding:12px 14
 .custHero{display:flex;justify-content:center;margin:-4px 0 4px}.custHero img{width:150px;height:150px}
 .custRow{margin:0 0 10px}.custRow .muted{font-size:14px;margin:0 0 5px;text-align:left}
 .cchips{display:flex;flex-wrap:wrap;gap:6px}
-.cchips .cc{font-size:14px;padding:7px 10px;min-height:0;border-radius:12px;display:inline-flex;align-items:center;gap:6px}
-.cchips .cc i{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid #0006}
-.cchips .cc.sel{outline:3px solid #ffb12b;outline-offset:-1px}
-.cc:disabled{opacity:.45}
+.cuc{font-size:14px;padding:7px 10px;min-height:0;border-radius:12px;display:inline-flex;align-items:center;gap:6px}
+.cuc i{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid #0006}
+.cuc.sel{outline:3px solid #ffb12b;outline-offset:-1px}
+.cuc:disabled{opacity:.45}
 #qcB{position:absolute;left:calc(var(--sa-l) + 12px);bottom:calc(var(--sa-b) + 150px);z-index:6;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;font-size:22px;background:#000a}
 #qcRow{position:absolute;left:calc(var(--sa-l) + 66px);bottom:calc(var(--sa-b) + 150px);z-index:6;display:none;gap:6px;flex-wrap:wrap;max-width:70vw}
 #qcRow.on{display:flex}#qcRow button{font-size:15px;padding:8px 12px;min-height:0;background:#000c}
@@ -329,9 +345,9 @@ button.danger{background:linear-gradient(#c84a3a,#8a2a1e)!important;color:#fff!i
 <div id="vig"></div>
 
 <section id="menu" class="scr on">
-  <div class="head"><h1>FIRETEAM<br>RUSH</h1><div class="tag">Hunt down Hitler's 10 commanders, then Hitler.<br>Your squad, your war.</div></div>
+  <div class="head"><h1>FIRETEAM<br>RUSH</h1><div class="tag">Hunt down Hitler's 10 commanders, then Hitler.<br>Solo or with up to 3 friends.</div></div>
   <div class="btns">
-    <button class="main" id="bSolo">Play</button>
+    <button class="main" id="bSolo">Play solo</button>
     <button id="bCont" style="display:none">Continue run</button>
     <button id="bOnline">Play with friends</button>
     <button id="bFriends" style="display:none">Friends <span class="frbadge" id="frBadge"></span></button>
@@ -339,6 +355,7 @@ button.danger{background:linear-gradient(#c84a3a,#8a2a1e)!important;color:#fff!i
     <div class="three"><button id="bArmory">Armory</button><button id="bSkills">Skills</button><button id="bStats">Stats</button></div>
     <div class="three"><button id="bCamp">Base camp</button><button id="bMis">Missions</button><button id="bLock">Locker</button></div>
     <p class="muted" id="best" style="text-align:center;margin:2px 0 0"></p>
+    <button class="ghost" id="bBackup" style="font-size:15px;padding:8px;min-height:40px">Backup code</button>
     <button id="bReset" class="danger" style="display:none">Reset everyone's progress (owner only)</button>
   </div>
   <div class="build" id="buildLbl"></div>
@@ -346,8 +363,9 @@ button.danger{background:linear-gradient(#c84a3a,#8a2a1e)!important;color:#fff!i
 
 <section id="classes" class="scr">
   <div class="backrow"><button class="iconbtn" data-go="menu" aria-label="Back">‹</button><h2 id="clsTitle">Pick your soldier</h2></div>
+  <div class="chero" id="cinfo"></div>
+  <div class="ctabs" id="ctabs"></div>
   <div class="cgrid" id="cgrid"></div>
-  <div class="cinfo" id="cinfo"></div>
   <div id="chapWrap"><div class="muted" style="font-size:15px" id="chapLbl">Pick a level: each one hunts down one of Hitler's commanders</div><div class="chaps" id="chaps"></div><div class="modes" id="modes"></div><div id="holdBoard"></div></div>
   <div class="spacer"></div>
   <button class="main" id="bDeploy">Deploy</button>
@@ -357,7 +375,7 @@ button.danger{background:linear-gradient(#c84a3a,#8a2a1e)!important;color:#fff!i
 <section id="online" class="scr">
   <div class="backrow"><button class="iconbtn" id="onBack" aria-label="Back">‹</button><h2>Play with friends</h2></div>
   <div id="onStart">
-    <p class="muted">Up to 4 of you, each on your own phone. One person creates a squad, and the others join with its 4-letter code.</p>
+    <p class="muted">Up to 4 of you, each on your own phone. Everyone needs the game and an internet connection. One person creates a squad, and the others join with its 4-letter code.</p>
     <label for="onName" style="display:block;margin:12px 0 6px">Your name</label>
     <input id="onName" class="tin" maxlength="14" autocomplete="nickname" placeholder="Your name">
     <button class="main" id="onCreate" style="width:100%;margin-top:14px">Create a squad</button>
@@ -395,7 +413,7 @@ button.danger{background:linear-gradient(#c84a3a,#8a2a1e)!important;color:#fff!i
   <div id="frList"></div>
   <h3 class="frh">On now</h3>
   <div id="frOn"></div>
-  <p class="muted" style="font-size:14px;margin-top:14px">Everyone with the game open can see your name and what you're doing here. </p>
+  <p class="muted" style="font-size:14px;margin-top:14px">Everyone with the game open can see your name and what you're doing here.</p>
 </section>
 
 <section id="armory" class="scr">

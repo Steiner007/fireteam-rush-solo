@@ -31,13 +31,12 @@ echo "Node $(node -v)"
 
 # 3. The project
 mkdir -p "$HOME/Developer"
-if [ -d "$DIR/.git" ]; then echo "Updating the project..."; git -C "$DIR" pull --ff-only
+if [ -d "$DIR/.git" ]; then echo "Updating the project (your Xcode signing settings are kept)..."; git -C "$DIR" stash -q || true; git -C "$DIR" pull --ff-only; git -C "$DIR" stash pop -q 2>/dev/null || true
 else echo "Downloading the project..."; git clone https://github.com/Steiner007/fireteam-rush-solo.git "$DIR"; fi
 cd "$DIR"
 
 # 4. Build the app project and open it
 npm install --no-fund --no-audit
-sh build.sh
 npx cap sync ios
 echo
 echo "Done. Xcode is opening the app project."

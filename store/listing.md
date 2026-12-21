@@ -1,7 +1,7 @@
 # Fireteam Rush · App Store listing (copy and paste into App Store Connect)
 
 **App name (30 max):** Fireteam Rush
-**Subtitle (30 max):** WW2 cartoon squad shooter
+**Subtitle (30 max):** WW2 cartoon squad shooter (saved in App Store Connect)
 **Category:** Games › Action (secondary: Games › Arcade)
 **Price:** Free (or pick a price tier)
 **Bundle ID:** com.steiner007.fireteamrush
@@ -35,7 +35,10 @@ GROW YOUR SQUAD
 • Hold the Line: endless waves to test how long you last.
 • Daily and weekly missions, a daily supply drop and a locker of uniforms to unlock.
 
-Plays fully offline. No ads, no accounts and nothing to sign up for.
+PLAY WITH FRIENDS
+• Team up with up to 3 friends on their own phones. One player creates a squad and shares a private 4-letter code.
+
+Solo plays fully offline. No ads, no accounts and nothing to sign up for.
 
 ## Keywords (100 max, commas, no spaces)
 ww2,shooter,army,soldier,war,roguelike,arcade,offline,action,tactics,battle,boss,commando,squad
@@ -47,7 +50,7 @@ ww2,shooter,army,soldier,war,roguelike,arcade,offline,action,tactics,battle,boss
 (These work once the repo is public and GitHub Pages is on.)
 
 ## App Privacy (the "nutrition label")
-Data collection: **No, we do not collect data from this app.**
+Data collection: **No, we do not collect data from this app.** Squad play sends game data straight between the squad's phones, set up through PeerJS's public connection server; nothing is kept by the developer. (That's my read of Apple's definition of collect; the answer is Jordan's to give.)
 
 ## Age rating answers
 - Cartoon or fantasy violence: **Frequent / intense** is the safe answer (soldiers shoot and enemies fall, no blood)

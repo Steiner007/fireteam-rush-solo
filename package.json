@@ -4,8 +4,8 @@
   "private": true,
   "description": "Fireteam Rush single player: web build in docs/, iPhone app wrapper in ios/",
   "scripts": {
-    "build": "sh build.sh",
-    "ios": "sh build.sh && npx cap sync ios && npx cap open ios"
+    "build": "python3 tools/make-app.py",
+    "ios": "python3 tools/make-app.py && npx cap sync ios && npx cap open ios"
   },
   "dependencies": {
     "@capacitor/core": "^9.2.0",
