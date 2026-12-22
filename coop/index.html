@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <style>
-:root{color-scheme:dark;--olive:#4b5a2a;--olive2:#36421d;--khaki:#d9c48c;--ink:#f3efe0;--deep:#151a10;--acc:#ff7a1a;--red:#e2463a;--sa-t:env(safe-area-inset-top,0px);--sa-b:env(safe-area-inset-bottom,0px);--sa-l:env(safe-area-inset-left,0px);--sa-r:env(safe-area-inset-right,0px)}
+:root{color-scheme:dark;--olive:#4b5a2a;--olive2:#36421d;--khaki:#d9c48c;--ink:#f3efe0;--deep:#151a10;--acc:#ff7a1a;--red:#e2463a;--sa-t:env(safe-area-inset-top,0px);--st:env(safe-area-inset-top,0px);--sa-b:env(safe-area-inset-bottom,0px);--sa-l:env(safe-area-inset-left,0px);--sa-r:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);color:var(--ink);font:600 17px/1.35 'Barlow Condensed',system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #app{position:fixed;inset:0}
@@ -56,6 +56,7 @@ input.tin{font:700 22px 'Barlow Condensed',sans-serif;width:100%;padding:12px 14
 .cc.sel{border-color:var(--acc);background:#ff7a1a26}
 .cc.lock canvas{filter:grayscale(1) brightness(.4)}
 .cc.lock b{color:#9a9686}
+.cc.view{border-color:#ffd08a;background:#ffd08a1f}
 .cc .lk{position:absolute;top:4px;right:6px;font-size:13px}
 .chero{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:center;background:#00000045;border:1px solid #ffffff14;border-radius:16px;padding:10px;margin:2px 0 8px}
 .chero canvas{width:104px;height:104px;display:block}
@@ -119,6 +120,20 @@ input.tin{font:700 22px 'Barlow Condensed',sans-serif;width:100%;padding:12px 14
 .arTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
 .arTabs button{min-height:40px;padding:6px 4px;font-size:16px;background:#ffffff10;border-color:#0004}
 .arTabs button.on{background:var(--olive);border-color:var(--olive2);color:#fff}
+.arTools{display:flex;align-items:center;gap:10px;margin:0 0 8px}.arTools button{min-height:42px;padding:6px 14px;font-size:17px;background:linear-gradient(#5f6e36,#46522a);border-color:#2f3818;color:#fff}.arTools small{font-size:13px;color:#ffffff99;line-height:1.2}
+.ascB{grid-column:1/-1;margin-top:10px;padding:10px;border-radius:12px;background:#2a1f3a88;border:1px solid #7a5aa866}
+.ascH{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.ascH b{font-size:17px;color:#d9c2ff}.ascH span{font-size:15px;color:#e8dcff}
+.ascT{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #ffffff14;opacity:.75}.ascT.on{opacity:1}
+.ascT i{font-style:normal;font-size:12px;font-weight:800;color:#c79bff;text-align:center}.ascT.on i{color:#9fe07a;font-size:18px}
+.ascT b{display:block;font-size:15px}.ascT small{display:block;font-size:12px;color:#ffffffaa;line-height:1.25}.ascT em{font-style:normal;font-size:13px;color:#d9c2ff;white-space:nowrap}
+#bAsc{width:100%;margin-top:8px;min-height:44px;background:linear-gradient(#8a5ad0,#5f3aa0);border-color:#3e2470;color:#fff;font-size:16px}#bAsc:disabled{opacity:.45}
+.ascN{font-size:12px;margin:6px 0 0}
+.ebO{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border-radius:12px;background:#ffffff0d;border:2px solid #ffffff22}
+.ebO b{display:block;font-size:18px}.ebO small{display:block;font-size:14px;color:#ffffffcc;margin:2px 0 4px}.ebO em{font-style:normal;font-size:13px;color:#ffd65a}
+.ebO.t2{border-color:#ff9a3a66}.ebO.t3{border-color:#ff4a3a99;background:#ff4a3a14}
+.frcode{display:flex;align-items:center;gap:8px;margin:6px 0}.frcode span{color:#ffffffaa;font-size:15px}.frcode b{flex:1;font-size:24px;letter-spacing:3px}.frcode input{flex:1;min-width:0;font-size:18px;text-transform:uppercase;letter-spacing:2px}.frcode button{min-height:44px;padding:6px 16px}
+.it em.lkb{left:auto;right:4px;top:auto;bottom:26px;background:#000c;color:#fff;font-size:12px;padding:2px 4px;line-height:1;animation:none}
+.lkn{font-size:13px;margin:6px 0 0}
 .sheet{position:fixed;inset:0;z-index:40;background:#0000;pointer-events:none;transition:background .2s;display:flex;align-items:flex-end;justify-content:center}
 .sheet.on{background:#000a;pointer-events:auto}
 .sheetBox{width:100%;max-width:460px;max-height:86%;overflow-y:auto;background:linear-gradient(#2a3320,#171d10);border:2px solid #ffffff22;border-bottom:0;border-radius:22px 22px 0 0;padding:16px 16px calc(var(--sa-b,0px) + 16px);transform:translateY(105%);transition:transform .22s cubic-bezier(.2,.9,.3,1.1);position:relative}
@@ -241,6 +256,7 @@ input.tin{font:700 22px 'Barlow Condensed',sans-serif;width:100%;padding:12px 14
 h3{margin:14px 0 6px;font:800 18px 'Barlow Condensed',sans-serif;text-align:left;color:#ffd65a}
 .stgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stc{background:#0003;border-radius:12px;padding:8px 10px;text-align:left}.stc b{display:block;font:800 24px/1.1 'Barlow Condensed',sans-serif;color:#fff}.stc span{font-size:14px;opacity:.75}
 .stl{text-align:left;margin:0;line-height:1.5;font-size:16px}
+.prof{display:flex;gap:12px;align-items:center;text-align:left;margin:4px 0 10px}.profPic{width:76px;height:76px;border-radius:50%;overflow:hidden;background:#ffffff14;flex:none;display:flex;align-items:center;justify-content:center;border:2px solid #ffffff30}.profPic img{width:100%;height:100%;object-fit:cover}.profPic b{font-size:34px}.profId b{display:block;font:800 24px "Barlow Condensed",sans-serif}.profT{display:block;color:var(--khaki);font-weight:700}.profId small{opacity:.8}.pfl{display:block;text-align:left;font-size:14px;opacity:.8;margin:8px 0 3px}.pfrow{display:flex;gap:8px}.pfrow input{flex:1}#ov input#pfMotto,#ov select{width:100%;box-sizing:border-box}#ov select{font:600 17px "Barlow Condensed",sans-serif;padding:8px;border-radius:10px;background:#ffffff14;color:var(--ink);border:1px solid #ffffff30}#ov select option{color:#111}
 .mvp{margin:6px auto 10px;padding:10px;border-radius:14px;background:linear-gradient(#ffd65a,#d89a18);color:#2a1e08;max-width:260px}.mvp span{display:block;font:900 14px 'Barlow Condensed',sans-serif;letter-spacing:3px}.mvp b{font:900 30px/1.1 'Black Ops One','Barlow Condensed',sans-serif}
 .awards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.awards div{background:#0003;border-radius:12px;padding:8px;text-align:left}.awards span{display:block;font-size:13px;opacity:.75}.awards b{display:block;font:800 19px 'Barlow Condensed',sans-serif}.awards em{font-style:normal;font-size:14px;color:#ffd65a}
 .sttab{width:100%;border-collapse:collapse;font:600 16px 'Barlow Condensed',sans-serif}.sttab th{font-size:13px;opacity:.7;font-weight:700}.sttab td,.sttab th{padding:4px 3px;text-align:center}.sttab td:first-child{text-align:left;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sttab tr.top td{color:#ffd65a}
@@ -266,8 +282,10 @@ button.danger{background:linear-gradient(#c84a3a,#8a2a1e)!important;color:#fff!i
 #ultM{position:absolute;left:12px;top:calc(var(--st,0px) + 62px);width:150px;height:8px;border-radius:5px;background:#0007;overflow:hidden}
 #ultM u{display:block;height:100%;width:0;background:linear-gradient(90deg,#c46b2a,#ffd65a);transition:width .2s}
 #ultM.full u{box-shadow:0 0 10px #ffd65a}
-#ultB{display:none;position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);z-index:30;background:linear-gradient(#ffcf4a,#e08a1a);color:#2a1a04;font-weight:800;border:2px solid #fff6;border-radius:16px;padding:14px 18px;box-shadow:0 0 18px #ffb43a;animation:pulse 1s infinite alternate}
+#ultB{display:none;position:fixed;left:12px;top:calc(var(--st,0px) + 78px);z-index:30;font-size:16px;background:linear-gradient(#ffcf4a,#e08a1a);color:#2a1a04;font-weight:800;border:2px solid #fff6;border-radius:14px;padding:9px 14px;box-shadow:0 0 18px #ffb43a;animation:pulse 1s infinite alternate}
 #ultB.on{display:block}
+#fireB{display:none;position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);z-index:30;width:96px;height:96px;border-radius:50%;font:800 22px "Barlow Condensed",sans-serif;letter-spacing:1px;color:#fff;background:radial-gradient(circle at 50% 40%,#e0523a,#9a2414);border:3px solid #fff8;box-shadow:0 6px 0 #0006;touch-action:none;user-select:none;-webkit-user-select:none}#fireB.on{display:block}#fireB.dn{transform:scale(.93);background:radial-gradient(circle at 50% 40%,#ff7a5a,#c03018)}
+body.ultOn #capB{top:calc(var(--st,0px) + 128px)}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.07)}}
 .rvL{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--st,0px) + 120px);background:#1f6a2acc;color:#fff;padding:6px 12px;border-radius:10px;font-weight:700;display:none}
 .rvL.on{display:block}
@@ -320,6 +338,7 @@ button.danger{background:linear-gradient(#c84a3a,#8a2a1e)!important;color:#fff!i
 #ovBox{background:#1f2616;border:2px solid #ffffff22;border-radius:18px;padding:16px;width:100%;max-width:420px;max-height:100%;overflow-y:auto;text-align:center}
 #ovBox .row{display:grid;gap:10px;margin-top:12px}
 .picks{display:grid;gap:10px;margin-top:10px}
+.picks.ban .pk{border-color:#e05a4a;background:#e05a4a22}
 .pk{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;text-align:left;background:#ffffff10;border:2px solid #ffffff1c;border-bottom:4px solid #0005;border-radius:14px;padding:10px 12px;min-height:72px}
 .pk canvas{width:56px;height:56px}
 .pk b{display:block;font-size:22px}
@@ -433,7 +452,8 @@ button.danger{background:linear-gradient(#c84a3a,#8a2a1e)!important;color:#fff!i
   <div id="frList"></div>
   <h3 class="frh">On now</h3>
   <div id="frOn"></div>
-  <p class="muted" style="font-size:14px;margin-top:14px">Everyone with the game open can see your name and what you're doing here. Friends need to be added to the game in Share and signed in to Claude.</p>
+  <div id="frGh" style="display:none"><h3 class="frh">Friend codes</h3><div class="frcode"><span>Your code</span><b id="frCode"></b><button id="frCodeB">Share</button></div><div class="frcode"><input id="frCodeIn" class="tin" maxlength="8" placeholder="Friend's code" autocapitalize="characters" autocomplete="off"><button class="main" id="frAddB">Add</button></div></div>
+  <p class="muted" id="frNote" style="font-size:14px;margin-top:14px">Everyone with the game open can see your name and what you're doing here. Friends need to be added to the game in Share and signed in to Claude.</p>
 </section>
 
 <section id="armory" class="scr">
@@ -446,6 +466,7 @@ button.danger{background:linear-gradient(#c84a3a,#8a2a1e)!important;color:#fff!i
   <div class="arStats" id="arStats"></div>
   <button id="arUlt" class="ultRow"></button>
   <div class="arhead"><b>Bag <small id="arCount"></small></b><button id="arCrate" class="crate"><i></i><span>Supply crate<small>🪙 650</small></span></button></div>
+  <div class="arTools"><button id="arAuto">⚡ Auto merge</button><small>Locked and worn gear is never used up</small></div>
   <div class="arTabs" id="arTabs"></div>
   <div class="inv" id="arInv"></div>
   <div id="arSheet" class="sheet"><div class="sheetBox" id="arInfo"></div></div>

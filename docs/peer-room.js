@@ -121,7 +121,48 @@
     };
   }
 
-  // the base namespace: join() only. No presence of its own, so the Friends page stays off in this version.
-  const NS = { join: async n => { const r = makeRoom(n); if (!r) throw new Error('no peerjs'); return r; } };
+  // Friends (Build 34): every phone keeps one more PeerJS id made from its friend code, and links up with the
+  // phones of the friends it has added (and anyone who added it). Presence goes back and forth over those links,
+  // so the game's Friends page works the same way it does on claude.ai, just limited to friends.
+  const FCH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const myCode = () => { let c = ''; try { c = localStorage.getItem('fr_fcode') || ''; } catch (e) { } if (!/^[A-Z2-9]{6}$/.test(c)) { c = ''; for (let i = 0; i < 6; i++) c += FCH[Math.floor(Math.random() * FCH.length)]; try { localStorage.setItem('fr_fcode', c); } catch (e) { } } return c; };
+  const fid = code => PFX + 'f-' + String(code).toLowerCase();
+  const F = { peer: null, conns: new Map(), pres: new Map(), my: {}, watch: new Set(), hs: [], tries: 0, started: false, pend: null };
+  const fList = () => { const me = Object.freeze({ peer: fid(myCode()), by: null, isMe: true, sameTab: true, kind: 'viewer', guest: false, presence: Object.freeze(Object.assign({}, F.my)), updatedAt: Date.now() }); return Object.freeze([me, ...[...F.pres].map(([code, v]) => Object.freeze({ peer: fid(code), by: null, isMe: false, sameTab: false, kind: 'viewer', guest: false, presence: v.p, updatedAt: v.at }))]); };
+  const fNotify = () => { if (F.pend) return; F.pend = setTimeout(() => { F.pend = null; const ch = { peers: fList(), joined: [], left: [], updated: [] }; F.hs.forEach(h => { try { h(ch); } catch (e) { console.error(e); } }); }, 60); };
+  const fSend = (c, m) => { try { if (c && c.open) c.send(m); } catch (e) { } };
+  const codeOf = id => String(id || '').startsWith(PFX + 'f-') ? String(id).slice((PFX + 'f-').length).toUpperCase() : null;
+  function fBind(c) {
+    const code = codeOf(c.peer); if (!code || code === myCode()) { try { c.close(); } catch (e) { } return; }
+    c.on('open', () => { const old = F.conns.get(code); if (old && old !== c && old.open) { try { c.close(); } catch (e) { } return; } F.conns.set(code, c); fSend(c, { t: 'fp', p: F.my }); });
+    c.on('data', m => { if (m && m.t === 'fp' && m.p && typeof m.p === 'object') { F.pres.set(code, { p: Object.freeze(m.p), at: Date.now() }); fNotify(); } });
+    const gone = () => { if (F.conns.get(code) === c) F.conns.delete(code); if (F.pres.delete(code)) fNotify(); };
+    c.on('close', gone); c.on('error', gone);
+  }
+  function fStart() {
+    if (typeof Peer !== 'function') return;
+    try { F.peer = new Peer(fid(myCode()), opts()); } catch (e) { return; }
+    F.peer.on('open', () => { F.tries = 0; fDial(); });
+    F.peer.on('connection', c => fBind(c));
+    F.peer.on('error', err => {
+      if (err && err.type === 'unavailable-id') { try { F.peer.destroy(); } catch (e) { } F.peer = null; if (++F.tries < 20) setTimeout(fStart, 4000); return; }
+      if (err && err.type === 'peer-unavailable') return; // that friend isn't on right now
+      if (F.peer && F.peer.disconnected && !F.peer.destroyed) { try { F.peer.reconnect(); } catch (e) { } }
+    });
+    F.peer.on('disconnected', () => setTimeout(() => { try { if (F.peer && F.peer.disconnected && !F.peer.destroyed) F.peer.reconnect(); } catch (e) { } }, 1500));
+  }
+  function fDial() {
+    if (!F.peer || !F.peer.open) return;
+    for (const code of F.watch) if (code !== myCode() && !F.conns.has(code)) { try { fBind(F.peer.connect(fid(code), { serialization: 'json', reliable: true })); } catch (e) { } }
+  }
+  setInterval(() => { fDial(); for (const c of F.conns.values()) fSend(c, { t: 'fp', p: F.my }); const now = Date.now(); let ch = false; for (const [k, v] of F.pres) if (now - v.at > 20000) { F.pres.delete(k); ch = true; } if (ch) fNotify(); }, 5000);
+  const NS = {
+    join: async n => { const r = makeRoom(n); if (!r) throw new Error('no peerjs'); return r; },
+    presence: async p => { for (const k in p) { if (p[k] === null) delete F.my[k]; else F.my[k] = p[k]; } if (!F.started) { F.started = true; fStart(); } for (const c of F.conns.values()) fSend(c, { t: 'fp', p: F.my }); },
+    onPeers: h => { F.hs.push(h); setTimeout(fNotify, 0); return () => { const i = F.hs.indexOf(h); if (i >= 0) F.hs.splice(i, 1); }; },
+    peers: () => fList(),
+    friendCode: () => myCode(),
+    watch: codes => { F.watch = new Set((codes || []).map(c => String(c).toUpperCase()).filter(c => /^[A-Z2-9]{6}$/.test(c))); fDial(); }
+  };
   window.claude = { use: async n => (n === 'room' ? NS : null), _gh: true };
 })();

@@ -1,6 +1,6 @@
 // Offline cache for Fireteam Rush. Every file the game needs is saved on the first visit,
 // so the game plays with no connection after that.
-const CACHE = 'fr-solo-656996a03a';
+const CACHE = 'fr-solo-63381f79ee';
 const FILES = ['./', 'index.html', 'boot.js', 'app.js', 'game.js', 'r3d.js', 'peer-room.js', 'peerjs.min.js', 'three.module.min.js', 'manifest.webmanifest',
   'fonts/barlow-500.woff2', 'fonts/barlow-600.woff2', 'fonts/barlow-700.woff2', 'fonts/saira-stencil.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];

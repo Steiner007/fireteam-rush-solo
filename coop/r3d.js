@@ -19,6 +19,11 @@ try {
 } catch (e) { renderer = null; }
 const R3D = window.R3D = { ok: !!renderer };
 if (!renderer) { glc.remove(); throw new Error('no webgl'); }
+// Build 30: if the phone drops the 3D view (it can when memory runs low), draw the flat 2D view until 3D comes back instead of a blank white screen
+glc.addEventListener('webglcontextlost', e => { e.preventDefault(); R3D.lost = true; R3D.lostN = (R3D.lostN || 0) + 1; }, false);
+glc.addEventListener('webglcontextrestored', () => { R3D.lost = false; }, false);
+R3D.keys = () => [...actors.keys()];
+R3D.info = () => { const i = renderer.info; return { geo: i.memory.geometries, tex: i.memory.textures, prog: (i.programs || []).length, calls: i.render.calls, tris: i.render.triangles }; };
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1055,7 +1060,7 @@ function roundRect(w, h, r) { const s = new THREE.Shape(), x = -w / 2, y = -h / 
 let lastKind = '';
 function buildRoom(S, CH) {
   const rm = S.rm, P = CH[S.run.chap - 1], kind = P.kind || 'beach';
-  const key = rm.seed + ':' + rm.g + ':' + S.run.chap + ':' + AR().W + ':' + (rm.ver || 0);
+  const key = rm.seed + ':' + rm.g + ':' + S.run.chap + ':' + AR().W + 'x' + AR().H + ':' + (rm.ver || 0) + ':' + (rm.inv ? 'i' : rm.house ? 'h' : rm.hold ? 'd' : rm.drive ? 'r' : '');
   if (key === roomKey) return false; roomKey = key;
   disposeRoom();
   scorches.length = 0; casings.length = 0; dusts.length = 0;
@@ -1063,7 +1068,7 @@ function buildRoom(S, CH) {
   setLook(kind);
   const AW = AR().W, AH = AR().H, hw = AW * U / 2, hh = AH * U / 2;
   // ground: smooth painted terrain (1 canvas pixel per game pixel keeps the upload small)
-  if (groundCanvas.width !== AW || groundCanvas.height !== AH) { groundCanvas.width = AW; groundCanvas.height = AH; }
+  if (groundCanvas.width !== AW || groundCanvas.height !== AH) { groundCanvas.width = AW; groundCanvas.height = AH; groundTex.dispose(); } // Build 36: a new size needs a fresh GPU texture, or the old one stays stretched over the map
   const g = groundCanvas.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0);
   window.paintGround(g, rm, S.run.chap);
   groundTex.needsUpdate = true;
@@ -1350,6 +1355,7 @@ const P_LANE = pool(G.plane, glow(0xff3b2f, .28), 20);
 const P_MARK = pool(G.ring, glow(0xff3b2f, .8), 40);
 const P_WIRE = pool(new THREE.BoxGeometry(.06, .5, 1.5), M('#5a5a55', { metalness: .5, roughness: .5 }), 120), P_MINE = pool(new THREE.CylinderGeometry(.55, .55, .16, 14), M('#3d3d36', { metalness: .4 }), 24);
 const P_PRL = pool(G.plane, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .16, depthWrite: false }), 30), P_PRE = pool(G.plane, glow(0xff5a3a, .35), 60);
+const P_CONE = pool(new THREE.CircleGeometry(1, 18, -.62, 1.24).rotateX(-Math.PI / 2), glow(0xffffff, .26), 60); P_CONE.setColorAt(0, new THREE.Color(1, 1, 1));
 const P_SPOT = pool(G.disc, glow(0xfff0a8, .38), 24), P_SPOTR = pool(G.ring, glow(0xfff6c8, .7), 24), P_BEAM = pool(G.plane, glow(0xfff0a8, .26), 60);
 const mm = new THREE.Matrix4(), qq = new THREE.Quaternion(), vv = new THREE.Vector3(), ss = new THREE.Vector3(), ee = new THREE.Euler(), cc = new THREE.Color();
 function put(im, x, y, z, s, yaw, sx, sz, color, pitch) {
@@ -1365,7 +1371,7 @@ const P_SCORCH = pool(G.disc, new THREE.MeshBasicMaterial({ color: 0x1b1612, tra
 const P_MUZ = pool(new THREE.OctahedronGeometry(1, 0), glow(0xffe08a, .9), 60);
 const P_COIN = pool(new THREE.CylinderGeometry(.32, .32, .08, 16).rotateX(Math.PI / 2), M('#ffcc33', { metalness: .7, roughness: .25, emissive: 0x332200 }), 130);
 const P_ALERT = pool(new THREE.CapsuleGeometry(.12, .4, 3, 8), glow(0xff3b2f), 30), P_ALERTD = pool(new THREE.SphereGeometry(.14, 8, 6), glow(0xff3b2f), 30);
-const ALL_POOLS = [P_WIRE, P_MINE, P_PRL, P_PRE, P_SPOT, P_SPOTR, P_BEAM, P_SHOCK, P_COIN, P_ALERT, P_ALERTD, P_CASE, P_DUST, P_SCORCH, P_MUZ, P_BUL, P_PEL, P_ROCK, P_FLAME, P_EB0, P_EB1, P_EB2, P_EBH, P_SPARK, P_SCRAP, P_BOOM, P_SMOKE, P_GREN, P_SHELL, P_HZ, P_HZF, P_HZK, P_ORB, P_ELITE, P_RV, P_CAP, P_CAPF, P_WX, P_SLASH, P_DRONE, P_SHIELD, P_DROP, P_LANE, P_MARK];
+const ALL_POOLS = [P_CONE, P_WIRE, P_MINE, P_PRL, P_PRE, P_SPOT, P_SPOTR, P_BEAM, P_SHOCK, P_COIN, P_ALERT, P_ALERTD, P_CASE, P_DUST, P_SCORCH, P_MUZ, P_BUL, P_PEL, P_ROCK, P_FLAME, P_EB0, P_EB1, P_EB2, P_EBH, P_SPARK, P_SCRAP, P_BOOM, P_SMOKE, P_GREN, P_SHELL, P_HZ, P_HZF, P_HZK, P_ORB, P_ELITE, P_RV, P_CAP, P_CAPF, P_WX, P_SLASH, P_DRONE, P_SHIELD, P_DROP, P_LANE, P_MARK];
 
 // guns you pick up during a run show on the soldier. The first extra gun goes in the free hand
 // (double guns always do); any others ride on the back (sniper) or over the shoulder (launcher).
@@ -1405,7 +1411,7 @@ function extraGuns(o, u, wp) {
 // gun pouches, armor pads and plates, grenades, knives, binoculars, shell belts, a radio, sleeve stripes, gold stars
 function upgradeLook(o, code) {
   if (o.upgCode === code || !o.torso) return; o.upgCode = code;
-  for (const k of ['upgG', 'upgL']) if (o[k] && o[k].parent) o[k].parent.remove(o[k]);
+  for (const k of ['upgG', 'upgL', 'upgA', 'upgR']) if (o[k] && o[k].parent) o[k].parent.remove(o[k]);
   const g = new THREE.Group(), lg = new THREE.Group(); o.torso.add(g); (o.legR || o.torso).add(lg); o.upgG = g; o.upgL = lg;
   const n = i => (code >> (i * 2)) & 3, [gun, tank, boom, melee, long, close, sup, gen, combo] = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(n);
   const pouch = M('#4a4436', { roughness: .8 }), pad = M('#4a5038', { roughness: .6 }), olive = M('#5f6e36', { roughness: .6 }), steel = M('#9aa3ab', { metalness: .7, roughness: .3 }), leather = M('#4a3220', { roughness: .8 }), brass = M('#d8b040', { metalness: .7, roughness: .3 });
@@ -1426,6 +1432,15 @@ function upgradeLook(o, code) {
   if (sup >= 3) for (const sx of [-1, 1]) mesh(G.cyl, M('#8a8a80'), .06, .06, .18, .18 * sx, .3, -.42, g, false);
   for (let i = 0; i < gen; i++) { const c = pivot(g, -.47, .5 - i * .07, .02); c.rotation.y = Math.PI / 2; for (const sx of [-1, 1]) { const s = mesh(G.box, brass, .1, .025, .02, sx * .04, 0, 0, c, false); s.rotation.z = sx * .6; } }
   for (let i = 0; i < combo; i++) mesh(G.cyl, brass, .07, .07, .02, -.26 + i * .1, .5, .31, g, false).rotation.x = Math.PI / 2;
+  // Build 27: every upgrade you take adds a colored band on the left arm (up to 6), and a glow ring builds under your feet
+  const tot = (code >> 18) & 63; if (!tot) return;
+  const TC = ['#d8b040', '#6f9a3e', '#e0642e', '#b8c2cc', '#4f86d8', '#d8452e', '#f2ead2', '#a08a5a', '#ffd84a'], pres = [];
+  for (let i = 0; i < 9; i++) for (let k = 0; k < n(i); k++) pres.push(i);
+  if (o.armL) { const ag = new THREE.Group(); o.armL.add(ag); o.upgA = ag;
+    for (let i = 0; i < Math.min(6, tot); i++) { const c = TC[pres.length ? pres[i % pres.length] : 7]; const b = mesh(G.torus, M(c, { metalness: .4, roughness: .35, emissive: new THREE.Color(c).multiplyScalar(.3) }), .115, .115, .1, 0, -.1 - i * .085, 0, ag, false); b.rotation.x = Math.PI / 2; } }
+  if (tot >= 4 && o.root) { const rg = new THREE.Group(); o.root.add(rg); o.upgR = rg; const lv = tot >= 14 ? 3 : tot >= 9 ? 2 : 1, col = lv === 3 ? '#ffd84a' : lv === 2 ? '#7fd4ff' : '#9fe07a';
+    const mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .35 + lv * .12, depthWrite: false, side: THREE.DoubleSide });
+    for (let k = 0; k < lv; k++) { const r = new THREE.Mesh(G.ring, mat); r.rotation.x = -Math.PI / 2; r.position.y = .04 + k * .01; r.scale.setScalar(.72 + k * .16); rg.add(r); } }
 }
 // weather for each place: snow, rain, blowing sand, drifting seeds, ash and embers, dust
 const WX = { snow: { n: 170, c: '#ffffff', v: 2.2, drift: .9, s: .13, sy: 1 }, river: { n: 200, c: '#bcd6ef', v: 26, drift: 1.5, s: .9, sx: .035, sz: .035 }, beach: { n: 90, c: '#f2dcae', v: .5, drift: 3.5, s: .07, sy: 1 },
@@ -1603,10 +1618,10 @@ R3D.frame = (S, V, CH, EN) => {
       const lk = mine ? (window.myLook ? window.myLook() : 0) : (p.look | 0);
       const gk = mine ? (window.myGear ? window.myGear() : 0) : (p.gear | 0);
       const cu = mine ? (window.myCust ? window.myCust(p.cls) : 0) : (p.cust | 0);
-      const k2 = k + ':' + p.cls + ':' + (p.wp || '') + ':' + lk + ':' + gk + ':' + cu, a = getActor(k2, () => makeSoldier(p.cls, p.wp, lk, gk, cu)); live.add(k2);
+      const wpv = p.ride ? 'bar' : p.wp, k2 = k + ':' + p.cls + ':' + (wpv || '') + ':' + lk + ':' + gk + ':' + cu, a = getActor(k2, () => makeSoldier(p.cls, wpv, lk, gk, cu)); live.add(k2);
       animSoldier(a.o, dt, { x: wx(p.x), z: wz(p.y), aim: p.aim, moving: mine ? p.moving : null, shots: p.shots, hp: p.hp, dn: p.dn, iframe: mine ? p.iframe : 0 });
       const jail = !!(S.pr && !S.pr.done && S.phase === 'fight');
-      if (!jail) extraGuns(a.o, p.up || {}, p.wp); upgradeLook(a.o, p.upc | 0);
+      if (!jail) extraGuns(a.o, p.up || {}, p.wp); upgradeLook(a.o, p.upc | 0); if (a.o.baseS == null) a.o.baseS = a.o.root.scale.x; a.o.root.scale.setScalar(a.o.baseS * (p.up && p.up.giantx ? 1.3 : 1));
       if (a.o.gunMount) a.o.gunMount.visible = !jail; if (a.o.extra) for (const kx in a.o.extra) if (a.o.extra[kx] && a.o.extra[kx].visible != null && jail) a.o.extra[kx].visible = false;
       if (p.ride && S.drv) { // standing in the truck bed
         let px = p.x, py = p.y;
@@ -1621,7 +1636,7 @@ R3D.frame = (S, V, CH, EN) => {
   // dogs and squadmates that fight beside a player
   for (const [k, p] of players) for (let i = 0; i < (p.pets || []).length; i++) {
     const q = p.pets[i], kk = k + ':pet' + i + q.t; live.add(kk);
-    const a = getActor(kk, () => q.t === 'dog' ? makeDog(true) : makeSoldier('rifle', 'carbine'));
+    const a = getActor(kk, () => q.t === 'dog' ? makeDog(true) : q.t === 'medb' ? makeSoldier('medic', 'thompson') : q.t === 'mgb' ? makeSoldier('mg', 'bar') : q.t === 'para' ? makeSoldier('para', 'thompson') : makeSoldier('rifle', 'carbine'));
     if (q.t === 'dog') animEnemy(a.o, { x: q.x, y: q.y, ang: q.a, st: q.st === 1 ? 1 : 0, flash: 0, t: 'rusher', hp: 1 }, dt, S.time);
     else animSoldier(a.o, dt, { x: wx(q.x), z: wz(q.y), aim: q.a, moving: !!q.mv, shots: q.shots || 0, hp: 1, dn: false, iframe: 0 });
   }
@@ -1640,12 +1655,6 @@ R3D.frame = (S, V, CH, EN) => {
     { const BP = typeof bossOf === 'function' ? bossOf(e) : null; tintActor(a.o, BP ? BP.tint : null); }
     animEnemy(a.o, e, dt, S.time);
     a.e = e;
-  }
-  for (const [k, a] of actors) if (!live.has(k)) {
-    if (k[0] === 'e' && a.e && !a.e.spawnT) { if (a.o.kind === 'person' || a.o.kind === 'dog') fallers.push({ o: a.o, t: 0 }); else wreck(a.o); }
-    else if (k[0] === 'e') giveBack(a.o);
-    else scene.remove(a.o.root);
-    actors.delete(k);
   }
   updateWrecks(dt); updateFallers(dt);
   // instanced stuff
@@ -1690,25 +1699,14 @@ R3D.frame = (S, V, CH, EN) => {
   }
   // the boss's power-up box
   if (S.pbox) { live.add('pbox'); const a = getActor('pbox', makeCrate); a.o.root.position.set(wx(S.pbox.x), .5 + Math.sin(S.time * 3) * .25, wz(S.pbox.y)); a.o.root.rotation.y = S.time * 1.4; }
-  // prison break: machine gun lanes, spotlights and tower searchlights
-  if (S.pr && !S.pr.done && typeof prBullets === 'function') {
-    const P = S.pr, t = P.t, pk = (CH[S.run.chap - 1] || {}).kind;
-    P.lanes.forEach((L, i) => {
-      put(P_PRL, 0, .03, wz(L.y), 1, 0, (W - 2 * WALL) * U, 5.4);
-      const ec = L.k === 'mg' ? '#ff5a3a' : '#ffe08a'; put(P_PRE, 0, .035, wz(L.y - 27), 1, 0, (W - 2 * WALL) * U, .12, ec); put(P_PRE, 0, .035, wz(L.y + 27), 1, 0, (W - 2 * WALL) * U, .12, ec);
-      if (L.k === 'mg') {
-        const k = 'prt' + i; live.add(k); const a = getActor(k, () => makeNest(pk)), x0 = L.dir > 0 ? WALL + 6 : W - WALL - 6;
-        a.o.root.position.set(wx(x0), 0, wz(L.y)); a.o.root.rotation.y = yawOf(L.dir > 0 ? 0 : Math.PI);
-        for (const b of prBullets(L, t, [])) { put(P_EB2, wx(b.x), 1.2, wz(b.y), 1, yawOf(b.dir > 0 ? 0 : Math.PI)); put(P_EBH, wx(b.x), 1.2, wz(b.y), .55); }
-      } else if (L.k === 'spot') {
-        for (const sp of prSpots(L, t)) { put(P_SPOT, wx(sp.x), .05, wz(sp.y), sp.r * U); put(P_SPOTR, wx(sp.x), .07, wz(sp.y), sp.r * U); }
-      } else {
-        const B = prBeam(L, t), k = 'prb' + i; live.add(k); const a = getActor(k, () => makeNest(pk));
-        a.o.root.position.set(wx(B.x), 0, wz(B.y)); a.o.root.rotation.y = yawOf(B.a);
-        for (let j = 0; j < 6; j++) { const f0 = j / 6, f1 = (j + 1) / 6, fm = (f0 + f1) / 2, d = B.len * fm; put(P_BEAM, wx(B.x + Math.cos(B.a) * d), .05 + j * .002, wz(B.y + Math.sin(B.a) * d), 1, yawOf(B.a), Math.max(.4, 2 * Math.tan(B.half) * d * U), B.len * U / 6); }
-        put(P_SPOT, wx(B.x), .06, wz(B.y), 1.4);
-      }
-    });
+  // prison break (Build 31): each guard's view cone on the ground, yellow on patrol, orange when he's noticed you, red on alarm
+  if (S.pr && !S.pr.done && typeof prRange === 'function') {
+    const R0 = prRange();
+    for (const e of S.en) {
+      if (e.spawnT || (!e.guard && S.net !== 'guest')) continue;
+      const Rr = e.alert ? 70 : R0, col = e.alert ? '#ff4a3a' : e.sus > 0 ? '#ffaa3a' : '#fff0a8';
+      put(P_CONE, wx(e.x), .05, wz(e.y), Rr * U, -e.ang, null, null, col);
+    }
   }
   for (const c of S.coins || []) put(P_COIN, wx(c.x), .35 + (c.t < .45 ? Math.sin(c.t / .45 * Math.PI) * 1.2 : .1 * Math.sin(S.time * 6 + c.x)), wz(c.y), 1, S.time * 5 + c.x);
   for (const e of S.en) if (!e.spawnT && ((e.t === 'grunt' && e.st === 1) || (e.t === 'rusher' && e.st === 1) || (e.t === 'officer' && e.st === 1))) { const h = e.t === 'rusher' ? 2.4 : 4.6; put(P_ALERT, wx(e.x), h + .35, wz(e.y), 1); put(P_ALERTD, wx(e.x), h - .35, wz(e.y), 1); }
@@ -1760,6 +1758,14 @@ R3D.frame = (S, V, CH, EN) => {
   for (const im of ALL_POOLS) { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }
   P_BOOM.material.opacity = .78;
   const tr0 = performance.now();
+  // Build 30: tidy up actors only after everything this frame has been placed. It used to run before the Hold the Line squad,
+  // nests and the boss crate were placed, so those were rebuilt every frame until the phone ran out of graphics memory
+  for (const [k, a] of actors) if (!live.has(k)) {
+    if (k[0] === 'e' && a.e && !a.e.spawnT) { if (a.o.kind === 'person' || a.o.kind === 'dog') fallers.push({ o: a.o, t: 0 }); else wreck(a.o); }
+    else if (k[0] === 'e') giveBack(a.o);
+    else scene.remove(a.o.root);
+    actors.delete(k);
+  }
   renderer.render(scene, camera);
   R3D.tRender = performance.now() - tr0;
 };
@@ -1817,7 +1823,7 @@ R3D.portrait = (cls, lk, wp, gk, upc, cust) => {
   const pk = cls + ':' + (lk | 0) + ':' + (wp || '') + ':' + (gk | 0) + ':' + (upc | 0) + ':' + (cust | 0);
   if (portraitCache[pk]) return portraitCache[pk];
   try {
-    if (!pRenderer) { pRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); pRenderer.setSize(200, 200, false); pRenderer.outputColorSpace = THREE.SRGBColorSpace; }
+    if (!pRenderer) { pRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); pRenderer.setSize(200, 200, false); pRenderer.outputColorSpace = THREE.SRGBColorSpace; const pr = pRenderer; pr.domElement.addEventListener('webglcontextlost', ev => { ev.preventDefault(); if (pRenderer === pr) pRenderer = null; }, false); }
     const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xfff4e0, 0x6b5a3a, 1.6)); const l = new THREE.DirectionalLight(0xffffff, 2.2); l.position.set(-3, 6, 5); sc.add(l);
     const o = makeSoldier(cls, wp || null, lk | 0, gk | 0, cust | 0); sc.add(o.root); if (upc) upgradeLook(o, upc);
     animSoldier(o, .016, { x: 0, z: 0, aim: Math.PI * .28, moving: false, shots: 0, hp: 1, dn: false, iframe: 0 });
@@ -1832,7 +1838,7 @@ const gunIconCache = {};
 R3D.gunIcon = (model) => {
   if (gunIconCache[model]) return gunIconCache[model];
   try {
-    if (!pRenderer) { pRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); pRenderer.setSize(200, 200, false); pRenderer.outputColorSpace = THREE.SRGBColorSpace; }
+    if (!pRenderer) { pRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); pRenderer.setSize(200, 200, false); pRenderer.outputColorSpace = THREE.SRGBColorSpace; const pr = pRenderer; pr.domElement.addEventListener('webglcontextlost', ev => { ev.preventDefault(); if (pRenderer === pr) pRenderer = null; }, false); }
     const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xfff4e0, 0x5a4a30, 1.8)); const l = new THREE.DirectionalLight(0xffffff, 2.6); l.position.set(-2, 5, 4); sc.add(l);
     const hold = new THREE.Group(); sc.add(hold);
     const inner = new THREE.Group(); hold.add(inner); makeGun(model, inner, {});
@@ -1850,7 +1856,7 @@ R3D.gunIcon = (model) => {
 R3D.genPortrait = (gi) => {
   const key = 'gen' + gi; if (portraitCache[key]) return portraitCache[key];
   try {
-    if (!pRenderer) { pRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); pRenderer.setSize(200, 200, false); pRenderer.outputColorSpace = THREE.SRGBColorSpace; }
+    if (!pRenderer) { pRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); pRenderer.setSize(200, 200, false); pRenderer.outputColorSpace = THREE.SRGBColorSpace; const pr = pRenderer; pr.domElement.addEventListener('webglcontextlost', ev => { ev.preventDefault(); if (pRenderer === pr) pRenderer = null; }, false); }
     const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xfff0d8, 0x5a4a3a, 1.5)); const l = new THREE.DirectionalLight(0xffffff, 2.4); l.position.set(-3, 6, 5); sc.add(l);
     const final = (window.CHAPS[gi] || {}).final, o = final ? makeTrooper('leader') : makeGeneral(gi, 1.75); sc.add(o.root);
     animSoldier(o, .016, { x: 0, z: 0, aim: Math.PI * .5, moving: false, shots: 0, hp: 1, dn: false, iframe: 0, pose: 'wave' });
