@@ -1,6 +1,6 @@
 'use strict';
 // ===== Fireteam Rush: data, helpers, room generation =====
-const BUILD = 'Build 36 · Dec 22';
+const BUILD = 'Build 37 · Dec 23';
 // arena in world units; squads get a bigger room
 let W = 360, H = 620, CXA = 180;
 const WALL = 14, DOOR_Y = 44;
@@ -405,7 +405,7 @@ function newPlayer(cls) {
   return { tankT: 0, cls, wp: myWeapon(), x: SPAWN.x, y: SPAWN.y, r: 11, hp, mhp: hp, picks: [], up: {}, aim: -Math.PI / 2, fireCd: .3, moving: false, iframe: 0, dn: false, shieldCd: 0, droneCd: 1, fragCd: 2, orbA: 0, shots: 0, walk: 0, orbHit: {}, healAcc: 0, pets: [], furyN: 0, lungeCd: 2, mortCd: 3, airCd: 6, thornHit: {} };
 }
 const wpOf = p => { const w = WEAPONS[p.wp] || WEAPONS[CLASSES[p.cls] ? CLASSES[p.cls].sig : 'garand'] || WEAPONS.garand; return p.ride ? DRV_LMG : w; };
-function pst(p) { return ascPst(p, up35Pst(p, holdPst(p, pstExtra(p, pst0(p))))); }
+function pst(p) { return perfPst(p, ascPst(p, up35Pst(p, holdPst(p, pstExtra(p, pst0(p)))))); }
 function pst0(p) {
   const c = CLASSES[p.cls], u = p.up, w = wpOf(p), m = mstat(p), sq = S.net ? (m.sqAtk || 0) : 0;
   return {
@@ -690,7 +690,7 @@ function hurtMe(d, sx, sy, soft, ap) {
   if (p.up.reflex) p.reflexT = S.time + 1.2;
   up35Hurt(p);
   if (p.hp <= 0 && p.up.second && !p.secUsed) { p.secUsed = 1; p.hp = Math.round(p.mhp * .3); p.iframe = 1.5; ring(p.x, p.y, '#ffe14d', 30); addNum(p.x, p.y - 26, 'Second wind!', '#ffe14d', true); sfx('shield'); }
-  if (p.hp <= 0) { p.hp = 0; p.dn = true; burst(p.x, p.y, '#888', 20); onMeDown(); }
+  if (p.hp <= 0) { p.hp = 0; p.dn = true; burst(p.x, p.y, '#888', 20); perfDowned(); onMeDown(); }
 }
 
 // ---------- my shooting ----------
@@ -1100,6 +1100,7 @@ function updateEnemies(dt) {
     // a straggler wedged behind cover hops over it and comes straight at you
     if (e.pathT > 0 && !(e.ghostT > 0)) { e.pathT -= dt; e.ang = steer(e, p.x, p.y, Math.max(d.spd, 40) * slow, dt); e.cd -= dt; continue; }
     if (e.ghostT > 0) { e.ghostT -= dt; e.x += Math.cos(toP) * Math.max(d.spd, 45) * dt; e.y += Math.sin(toP) * Math.max(d.spd, 45) * dt; }
+    if (d.boss) bossStages(e, p, toP, dt);
     switch (e.t) {
       case 'grunt': // rifleman: walks into range, raises his rifle, then fires
         if (e.st === 1) { e.ang = toP; if (e.stT <= 0) { e.st = 0; shootEB(e.x + Math.cos(toP) * 12, e.y + Math.sin(toP) * 12, toP + rnd(-.06, .06), 150, 0); sfx('eshot'); } break; }
@@ -2138,6 +2139,8 @@ function setPhase(ph) {
   onPhase(old, ph);
 }
 function onPhase(old, ph) {
+  if (ph === 'fight' && old !== 'fight') perfStart();
+  if (old === 'fight' && (ph === 'pick' || ph === 'door')) perfEnd();
   if (old === 'fight' && (ph === 'pick' || ph === 'door') && S.rm && S.rm.boss) pboxDrop();
   if (ph === 'over' || ph === 'win') S.pbox = null;
   if (ph === 'pick') {
@@ -2246,7 +2249,7 @@ function showEnd(win) {
 $('#pauseB').onclick = () => {
   if (UI.ov) return;
   if (!S.net) S.paused = true;
-  openOv(`<h2>${S.net ? 'Menu' : 'Paused'}</h2>${S.net ? '<p class="muted">The squad keeps playing while this is open.</p>' : ''}${ebLine()}<div class="row"><button class="main" id="bRes">Resume</button><button id="bPUps">Your upgrades</button><button id="bPStats">Stats</button><button id="bMute">${S.muted ? 'Sound on' : 'Sound off'}</button><button class="ghost" id="bQuit">${S.net ? 'Leave the squad' : 'Quit to menu'}</button></div>${S.net ? '' : '<p class="muted" style="font-size:15px">Your run is saved from the start of this room.</p>'}`);
+  openOv(`<h2>${S.net ? 'Menu' : 'Paused'}</h2>${S.net ? '<p class="muted">The squad keeps playing while this is open.</p>' : ''}${ebLine()}${perfLine()}<div class="row"><button class="main" id="bRes">Resume</button><button id="bPUps">Your upgrades</button><button id="bPStats">Stats</button><button id="bMute">${S.muted ? 'Sound on' : 'Sound off'}</button><button class="ghost" id="bQuit">${S.net ? 'Leave the squad' : 'Quit to menu'}</button></div>${S.net ? '' : '<p class="muted" style="font-size:15px">Your run is saved from the start of this room.</p>'}`);
   $('#bRes').onclick = () => { closeOv(); S.paused = false; };
   $('#bPStats').onclick = () => { closeOv(); openStats(true); };
   $('#bPUps').onclick = () => { closeOv(); openRunUps(); };
@@ -2272,7 +2275,7 @@ function hud(dt) {
   const boss = S.en.find(e => EN[e.t].boss && !e.spawnT);
   $('#bossBar').classList.toggle('on', !!boss);
   const C = S.cap; $('#capB').classList.toggle('on', !!C && S.phase === 'fight'); if (C) { $('#capU').style.width = Math.round(C.p * 100) + '%'; { const pre = C.pts ? 'Point ' + (C.i + 1) + ' of ' + C.pts.length + ' · ' : ''; $('#capT').textContent = C.done ? 'HQ taken!' : pre + (C.bossUp ? 'Destroy the ' + EN[invBossType()].name + ' to take the HQ' : C.contested ? 'Clear them out of the ring!' : C.p > 0 ? 'Capturing ' + Math.floor(C.p * 100) + '%' : 'Get to the ring to capture it'); } $('#capB').classList.toggle('hot', C.contested); }
-  if (boss) { $('#bossN').textContent = (boss.t === 'general' ? CHAPS[S.run.chap - 1].gen : bossTitle(boss.t, boss)) + (boss.bph > 1 ? ' · Phase ' + Math.min(3, boss.bph === 4 ? 3 : boss.bph) : ''); $('#bossU').style.width = clamp(boss.hp / boss.mhp * 100, 0, 100) + '%'; }
+  if (boss) { $('#bossN').textContent = (boss.t === 'general' ? CHAPS[S.run.chap - 1].gen : bossTitle(boss.t, boss)) + (boss.bph > 1 ? ' · Phase ' + Math.min(3, boss.bph === 4 ? 3 : boss.bph) : boss.fxSt > 1 ? ' · Phase ' + boss.fxSt : ''); $('#bossU').style.width = clamp(boss.hp / boss.mhp * 100, 0, 100) + '%'; }
   const ms = [...S.mates.values()].filter(m => m.inGame);
   const html = ms.map(m => `<div class="mate${m.dn ? ' dn' : ''}">${esc(m.name)}<i${m.vp != null ? ' class="veh"' : ''}><u style="width:${m.vp != null ? m.vp : clamp(m.hp / (m.mhp || 1) * 100, 0, 100)}%"></u></i></div>`).join('');
   if ($('#mates').innerHTML !== html) $('#mates').innerHTML = html;
@@ -3282,29 +3285,48 @@ function modeArena() { if (invRound()) setArenaTall(INV_K); else if (escRound())
 
 // ---------- house clearing: dark rooms off a long hallway, enemies waiting inside ----------
 function genHouseRoom(seed, chap) {
-  for (let attempt = 0; attempt < 20; attempt++) {
-    const r = rng(seed * 13 + chap * 211 + attempt * 97 + 3);
-    const mid = (GCOLS - 1) / 2, last = GROWS - 1, cells = Array.from({ length: GROWS }, () => Array(GCOLS).fill(0));
-    const wl = mid - 2, wr = mid + 2, top = 2, bot = last - 3;
+  // Build 37: every house is laid out differently. The hallway can sit left or right of center, each side has its own
+  // number of rooms at uneven sizes, a wide side can be split into back rooms, and the furniture moves around.
+  for (let attempt = 0; attempt < 24; attempt++) {
+    const r = rng(seed * 13 + chap * 211 + attempt * 97 + 3), ri = (a, b) => a + Math.floor(r() * (b - a + 1));
+    const mid = Math.round((GCOLS - 1) / 2), last = GROWS - 1, cells = Array.from({ length: GROWS }, () => Array(GCOLS).fill(0));
+    const maxShift = Math.max(0, Math.floor((GCOLS - 13) / 2) + 1), shift = ri(-maxShift, maxShift);
+    const wl = mid - 2 + shift, wr = mid + 2 + shift, top = ri(2, 3), bot = last - 3;
     const zones = [];
+    const furnish = (c0, c1, r0, r1) => { const n = ri(1, 3); for (let k = 0; k < n; k++) { const fc = ri(c0, c1), fr = ri(r0, r1); if (fc > c0 && fc < c1 && fr > r0 && fr <= r1 && cells[fr][fc] === 0) cells[fr][fc] = r() < .7 ? 2 : 1; } };
     for (const side of [-1, 1]) {
-      const wc = side < 0 ? wl : wr, c0 = side < 0 ? 0 : wr + 1, c1 = side < 0 ? wl - 1 : GCOLS - 1;
+      const wc = side < 0 ? wl : wr, c0 = side < 0 ? 0 : wr + 1, c1 = side < 0 ? wl - 1 : GCOLS - 1, width = c1 - c0 + 1;
+      if (width < 2) continue;
       for (let rw = top; rw <= bot; rw++) cells[rw][wc] = 5;
-      const nR = 3 + (GROWS > 22 ? 1 : 0), span = bot - top + 1, cuts = [top];
-      for (let i = 1; i < nR; i++) cuts.push(top + Math.round(i * span / nR));
+      const span = bot - top + 1, nR = Math.max(2, Math.min(ri(2, 4) + (GROWS > 22 ? 1 : 0), Math.floor(span / 3)));
+      // uneven room heights, at least 3 rows each
+      const cuts = [top]; let left = span;
+      for (let i = 0; i < nR - 1; i++) { const remain = nR - i, h = Math.max(3, Math.min(left - 3 * (remain - 1), ri(3, Math.ceil(left / remain) + 2))); cuts.push(cuts[cuts.length - 1] + h); left -= h; }
       cuts.push(bot + 1);
+      const split = width >= 5 && r() < .4, sc = side < 0 ? c0 + Math.floor(width / 2) - 1 : c0 + Math.ceil(width / 2);
       for (let i = 0; i < nR; i++) {
         const r0 = cuts[i], r1 = cuts[i + 1] - 1;
-        if (i > 0) { for (let c = c0; c <= c1; c++) cells[r0][c] = 5; if (r() < .5) cells[r0][c0 + Math.floor(r() * (c1 - c0 + 1))] = 0; }
+        if (i > 0) { for (let c = c0; c <= c1; c++) cells[r0][c] = 5; if (r() < .45) cells[r0][ri(c0, c1)] = 0; }
+        const y0 = r0 + (i > 0 ? 1 : 0);
         // a doorway from the hallway into this room
-        const dr = Math.min(r1, r0 + 1 + Math.floor(r() * Math.max(1, r1 - r0 - 1)));
+        const dr = Math.min(r1, y0 + Math.floor(r() * Math.max(1, r1 - y0 + 1)));
         cells[dr][wc] = 0; if (dr + 1 <= r1 && r() < .6) cells[dr + 1][wc] = 0;
-        // a little furniture
-        const fc = c0 + Math.floor(r() * (c1 - c0 + 1)), fr = r0 + 1 + Math.floor(r() * Math.max(1, r1 - r0));
-        if (fr <= r1 && fc !== c0 && fc !== c1 && cells[fr][fc] === 0) cells[fr][fc] = 2;
-        zones.push({ x0: GX0 + c0 * GC, x1: GX0 + (c1 + 1) * GC, y0: GY0 + (r0 + (i > 0 ? 1 : 0)) * GC, y1: GY0 + (r1 + 1) * GC });
+        if (split && r1 - y0 >= 1) {
+          // a back room behind this one, through its own doorway
+          for (let rw = y0; rw <= r1; rw++) cells[rw][sc] = 5;
+          cells[ri(y0, r1)][sc] = 0;
+          const near0 = side < 0 ? sc + 1 : c0, near1 = side < 0 ? c1 : sc - 1, far0 = side < 0 ? c0 : sc + 1, far1 = side < 0 ? sc - 1 : c1;
+          furnish(near0, near1, y0, r1); furnish(far0, far1, y0, r1);
+          zones.push({ x0: GX0 + near0 * GC, x1: GX0 + (near1 + 1) * GC, y0: GY0 + y0 * GC, y1: GY0 + (r1 + 1) * GC });
+          zones.push({ x0: GX0 + far0 * GC, x1: GX0 + (far1 + 1) * GC, y0: GY0 + y0 * GC, y1: GY0 + (r1 + 1) * GC });
+        } else {
+          furnish(c0, c1, y0, r1);
+          zones.push({ x0: GX0 + c0 * GC, x1: GX0 + (c1 + 1) * GC, y0: GY0 + y0 * GC, y1: GY0 + (r1 + 1) * GC });
+        }
       }
     }
+    // sometimes something left in the hallway to work around
+    if (r() < .5) { const hr = ri(top + 4, bot - 2), hc = ri(wl + 1, wr - 1); if (cells[hr][hc] === 0 && hc !== wl + 2) cells[hr][hc] = 2; }
     // the far end of the hallway is a room of its own
     zones.push({ x0: GX0 + (wl + 1) * GC, x1: GX0 + wr * GC, y0: GY0 + top * GC, y1: GY0 + (top + 4) * GC });
     const obs = [];
@@ -3312,7 +3334,7 @@ function genHouseRoom(seed, chap) {
     const rm = { seed, chap, room: S.run ? S.run.room : 3, g: (chap - 1) * 10 + (S.run ? S.run.room : 3), boss: false, obs, cells, house: true, zones };
     buildNav(rm);
     const dist = bfs(rm, [navCell(SPAWN.x, SPAWN.y)]);
-    let ok = dist[navCell(CXA, 48)] < 1e9;
+    let ok = dist[navCell(CXA, 48)] < 1e9 && Math.abs(CXA - (GX0 + (wl + 2.5) * GC)) < GC * 4;
     for (const z of zones) if (dist[navCell((z.x0 + z.x1) / 2, (z.y0 + z.y1) / 2)] >= 1e9 && !rm.block[navCell((z.x0 + z.x1) / 2, (z.y0 + z.y1) / 2)]) ok = false;
     if (ok) return rm;
   }
@@ -6221,3 +6243,84 @@ function openProfile() {
 (function () { const b = $('#bStats'); if (b) { b.textContent = 'Profile'; b.onclick = () => { audioOn(); openProfile(); }; } })();
 // a name saved in an older backup comes back too
 (function () { try { const P = META.prof; if (P && P.name && !localStorage.getItem('fr_name')) profSetName(P.name); } catch (e) { } })();
+// ===== Build 37: field bonuses you earn by how you play each round, and bosses with stages =====
+
+// ---------- field bonuses ----------
+// Each one can be earned once per round and stops at its cap, so they reward playing well without snowballing.
+const PERF = {
+  spd: { n: 'Untouched', d: 'No damage taken', per: .05, max: .25, fmt: v => '+' + Math.round(v * 100) + '% speed' },
+  rate: { n: 'Quick clear', d: 'Round cleared fast', per: .04, max: .2, fmt: v => '+' + Math.round(v * 100) + '% fire rate' },
+  dmg: { n: 'Rampage', d: '12 or more kills in a round', per: .04, max: .2, fmt: v => '+' + Math.round(v * 100) + '% damage' },
+  hp: { n: 'Clutch', d: 'Finished a round under 25% health', per: .08, max: .4, fmt: v => '+' + Math.round(v * 100) + '% max health' },
+  crit: { n: 'Boss slayer', d: 'Beat a boss without going down', per: .03, max: .15, fmt: v => '+' + Math.round(v * 100) + '% crit chance' }
+};
+const perfOf = p => p.perf || (p.perf = {});
+function perfPst(p, s) {
+  const f = p.perf; if (!f) return s;
+  if (f.spd) s.spd *= 1 + f.spd; if (f.rate) s.rate *= 1 + f.rate; if (f.dmg) s.dmg *= 1 + f.dmg; if (f.crit) s.crit += f.crit;
+  return s;
+}
+let perfR = null;
+function perfStart() { const me = S.me; if (!me || !S.run) return; perfR = { tk: S.sst ? S.sst.tk : 0, k: S.sst ? S.sst.k : 0, t0: S.time, down: false, boss: !!(S.rm && S.rm.boss), spec: !!(S.rm && (S.rm.house || S.rm.inv || S.rm.drive)) || !!S.pr || !!S.esc }; }
+function perfEnd() {
+  const me = S.me, R0 = perfR; perfR = null; if (!me || !R0 || !S.run || S.run.war || survOn()) return;
+  if (me.dn) return;
+  const f = perfOf(me), got = [];
+  const give = k => { const P = PERF[k], v = f[k] || 0; if (v >= P.max - 1e-6) return; f[k] = Math.min(P.max, v + P.per); got.push(k); };
+  const took = (S.sst ? S.sst.tk : 0) - R0.tk, kills = (S.sst ? S.sst.k : 0) - R0.k, secs = S.time - R0.t0;
+  if (took <= 0) give('spd');
+  if (!R0.spec && !R0.boss && !S.run.hold && secs < 22 + 3 * ((S.run.n || 1) - 1)) give('rate');
+  if (kills >= 12) give('dmg');
+  if (me.hp < me.mhp * .25) { const before = f.hp || 0; give('hp'); if ((f.hp || 0) > before) { const add = Math.round(me.mhp * PERF.hp.per / (1 + before)); me.mhp += add; me.hp = Math.min(me.mhp, me.hp + add + me.mhp * .15); } }
+  if (R0.boss && !R0.down) give('crit');
+  if (got.length) { toast(got.map(k => PERF[k].n + ': ' + PERF[k].fmt(PERF[k].per)).join(' · '), 2.6); sfx('combo'); statAdd('fieldBonus', got.length); }
+}
+function perfDowned() { if (perfR) perfR.down = true; }
+// the pause menu lists what you've earned this run
+function perfLine() {
+  const f = S.me && S.me.perf; if (!f) return '';
+  const ks = Object.keys(PERF).filter(k => f[k] > 0); if (!ks.length) return '';
+  return `<p class="muted" style="font-size:15px;margin:4px 0 8px"><b>Field bonuses:</b> ${ks.map(k => PERF[k].fmt(f[k]) + (f[k] >= PERF[k].max - 1e-6 ? ' (max)' : '')).join(' · ')}</p>`;
+}
+
+// ---------- bosses with stages ----------
+// Every boss now has three stages. At two thirds and one third of its health it shakes the ground, armors up for a
+// moment, gets faster and meaner, and starts using area attacks you have to read and dodge (red circles show where).
+const BOSS_PH = { dozer: ['quake', 'carpet', 'trap'], walker: ['spiral', 'flak', 'quake'], gunship: ['carpet', 'trap', 'flak'], general: ['quake', 'spiral', 'carpet'], fuhrer: ['spiral', 'quake', 'trap', 'carpet'] };
+const BOSS_PH_N = { quake: 'Ground quake', carpet: 'Carpet bombing', spiral: 'Bullet storm', flak: 'Flak bursts', trap: 'Shell trap' };
+function bossStages(e, p, toP, dt) {
+  const d = EN[e.t]; if (!d || !d.boss || e.spawnT > 0 || e.dead || !(dt > 0)) return;
+  const own = e.t === 'general' || e.t === 'fuhrer'; // commanders keep their own phases; they just get the area attacks in them
+  if (!e.bst) { e.bst = 1; if (!own) { e.mhp = Math.round(e.mhp * 1.15); e.hp = Math.round(e.hp * 1.15); } e.bpT = 3; }
+  const f = e.hp / e.mhp, want = own ? Math.min(3, e.bph || 1) : f < .34 ? 3 : f < .67 ? 2 : 1;
+  if (want > e.bst && own) { e.bst = want; e.bpT = 2.5; }
+  else if (want > e.bst) {
+    e.bst = want; e.armT = S.time + 1.4; e.mk = (e.mk || 1) * 1.1; e.bpT = 1.8; e.bpN = 0;
+    // the stage change itself: a shock ring that rolls out from the boss
+    for (const [rr, n, dl] of [[70, 10, .55], [130, 16, .8]]) for (let i = 0; i < n; i++) { const a = i * TAU / n + rr; lobShell(e.x, e.y, e.x + Math.cos(a) * rr, e.y + Math.sin(a) * rr, 28, dl); }
+    S.shake = Math.max(S.shake, 9); sfx('bosshorn');
+  }
+  if (e.spT > 0) { e.spT -= dt; e.spC = (e.spC || 0) - dt; if (e.spC <= 0) { e.spC = .07; e.spA = (e.spA || 0) + .33; for (const k of [0, Math.PI]) shootEB(e.x, e.y, e.spA + k, 150, 1); } }
+  if (e.bst < 2) return;
+  e.bpT -= dt; if (e.bpT > 0) return;
+  const list = BOSS_PH[e.t] || BOSS_PH.dozer, m = e.bst === 2 ? list[0] : list[(e.bpN = (e.bpN || 0) + 1) % list.length];
+  e.bpT = (e.bst === 3 ? 4.4 : 6) * (own ? 1.3 : 1);
+  const pl = playersAlive(); if (!pl.length) return;
+  const tgt = pl[Math.floor(R() * pl.length)];
+  if (m === 'quake') { for (const [rr, n, dl] of [[75, 10, .9], [150, 16, 1.25], [225, 22, 1.6]]) for (let i = 0; i < n; i++) { const a = i * TAU / n + rr * .01; lobShell(e.x, e.y, e.x + Math.cos(a) * rr, e.y + Math.sin(a) * rr, 30, dl); } }
+  else if (m === 'carpet') { const a = Math.atan2(tgt.y - e.y, tgt.x - e.x), side = a + Math.PI / 2; for (let i = 1; i <= 9; i++) for (const s2 of [-1, 1]) lobShell(e.x, e.y, e.x + Math.cos(a) * i * 48 + Math.cos(side) * s2 * 30, e.y + Math.sin(a) * i * 48 + Math.sin(side) * s2 * 30, 30, .8 + i * .12); }
+  else if (m === 'spiral') { e.spT = 2.8; e.spC = 0; }
+  else if (m === 'flak') { for (const q of pl) for (let i = 0; i < 4; i++) lobShell(e.x, e.y, q.x + rnd(-60, 60), q.y + rnd(-60, 60), 26, 1 + i * .15); }
+  else if (m === 'trap') { const cx = tgt.x, cy = tgt.y; for (let i = 0; i < 10; i++) { const a = i * TAU / 10; lobShell(e.x, e.y, cx + Math.cos(a) * 95, cy + Math.sin(a) * 95, 30, 1.1); } lobShell(e.x, e.y, cx, cy, 40, 1.9); }
+  if (S.net === 'host' || !S.net) S.bossFx = { m, t: S.time, id: e.id };
+}
+// every phone: say when a boss changes stage (works from its health, so squadmates see it too)
+function bossPhaseFx() {
+  if (!S.en || S.scr !== 'game') return;
+  for (const e of S.en) {
+    const d = EN[e.t]; if (!d || !d.boss || e.dead || e.spawnT > 0 || !e.mhp || e.t === 'general' || e.t === 'fuhrer') continue;
+    const f = e.hp / e.mhp, st = f < .34 ? 3 : f < .67 ? 2 : 1;
+    if ((e.fxSt || 1) < st) { e.fxSt = st; const list = BOSS_PH[e.t] || BOSS_PH.dozer; banner((typeof bossTitle === 'function' ? bossTitle(e.t, e) : d.name) + ' · phase ' + st, st === 2 ? 'New attack: ' + BOSS_PH_N[list[0]] : 'All out: ' + list.map(k => BOSS_PH_N[k]).join(' · ')); S.shake = Math.max(S.shake, 6); }
+  }
+}
+setInterval(bossPhaseFx, 200);
