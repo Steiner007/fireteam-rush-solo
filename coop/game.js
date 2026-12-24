@@ -1,6 +1,6 @@
 'use strict';
 // ===== Fireteam Rush: data, helpers, room generation =====
-const BUILD = 'Build 37 · Dec 23';
+const BUILD = 'Build 38 · Dec 23';
 // arena in world units; squads get a bigger room
 let W = 360, H = 620, CXA = 180;
 const WALL = 14, DOOR_Y = 44;
@@ -6268,7 +6268,10 @@ function perfEnd() {
   const f = perfOf(me), got = [];
   const give = k => { const P = PERF[k], v = f[k] || 0; if (v >= P.max - 1e-6) return; f[k] = Math.min(P.max, v + P.per); got.push(k); };
   const took = (S.sst ? S.sst.tk : 0) - R0.tk, kills = (S.sst ? S.sst.k : 0) - R0.k, secs = S.time - R0.t0;
-  if (took <= 0) give('spd');
+  // Build 38: only a real round counts. The starting picks used to end a zero-second "round" and hand out
+  // Untouched and Quick clear before the first shot, and the first two rounds are too easy to earn anything in.
+  if (secs < 5 || (S.run.room | 0) < 3) return;
+  if (took <= 0 && kills >= 3) give('spd');
   if (!R0.spec && !R0.boss && !S.run.hold && secs < 22 + 3 * ((S.run.n || 1) - 1)) give('rate');
   if (kills >= 12) give('dmg');
   if (me.hp < me.mhp * .25) { const before = f.hp || 0; give('hp'); if ((f.hp || 0) > before) { const add = Math.round(me.mhp * PERF.hp.per / (1 + before)); me.mhp += add; me.hp = Math.min(me.mhp, me.hp + add + me.mhp * .15); } }
